@@ -36,7 +36,10 @@ export default class SceneryParser {
         lines.forEach((line, index) => {
             if(index === 0) {
                 const sceneryInfo = SceneryParser._parseSceneryInfo(line);
-                if(sceneryInfo) scenery.addObject(sceneryInfo);
+                if(!sceneryInfo) return;
+                
+                scenery.addObject(sceneryInfo);
+                scenery.flags.setFromSceneryInfo(sceneryInfo);
                 return;
             }
 

@@ -1,5 +1,6 @@
 import { ElectrificationResolutionStatus } from './electrification-status.js';
 import DynamicGradientBoundsItem from './dynamic-gradient-bounds-item.js';
+import SceneryFlags from './scenery-flags.js';
 
 export default class Scenery
 {
@@ -13,6 +14,7 @@ export default class Scenery
         maxspeed: new DynamicGradientBoundsItem(true)
     };
     electrificationResolved = ElectrificationResolutionStatus.NOT_RESOLVED;
+    flags = new SceneryFlags();
 
     getName() {
         return this.objects.special?.SceneryInfo?.name || null;
