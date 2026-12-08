@@ -1,6 +1,7 @@
 import SceneryObject from '../scenery-object';
 import SceneryParserLog from '../parsing/scenery-parser-log';
 import Vector3 from '../vector3';
+import Rotation from '../rotation';
 
 export default class TrackObject extends SceneryObject {
     prefab_name;
@@ -20,13 +21,13 @@ export default class TrackObject extends SceneryObject {
         });
     }
 
-    static fromText(text) {
+    static fromText(text, sceneryFlags) {
         const values = text.split(";");
         const obj = new TrackObject(
             values[1], // id
             values[2], // prefab_name
             Vector3.fromValuesArray(values, 3), // pos
-            Vector3.fromValuesArray(values, 6), // rot
+            Rotation.fromValuesArray(values, 6, sceneryFlags), // rot
             values[9], // track_id
             values[11] // name
         );

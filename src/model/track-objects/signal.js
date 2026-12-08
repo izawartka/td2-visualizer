@@ -2,6 +2,7 @@ import SceneryParserLog from "../parsing/scenery-parser-log";
 import SpawnInfo from "../spawn-info";
 import TrackObject from "./track-object";
 import Vector3 from "../vector3";
+import Rotation from "../rotation";
 import SignalElements from "../signal-elements/signal-elements";
 
 export default class Signal extends TrackObject {
@@ -74,13 +75,13 @@ export default class Signal extends TrackObject {
         return true;
     }
 
-    static fromText(text) {        
+    static fromText(text, sceneryFlags) {        
         const values = text.split(";");
         const signal = new Signal(
             values[1], // id
             values[2], // prefab_name
             Vector3.fromValuesArray(values, 3), // pos
-            Vector3.fromValuesArray(values, 6), // rot
+            Rotation.fromValuesArray(values, 6, sceneryFlags), // rot
             values[9], // track_id
             values[11], // name,
             values[12] === "Spawn Signal", // is_spawn

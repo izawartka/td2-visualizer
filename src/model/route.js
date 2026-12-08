@@ -1,5 +1,6 @@
 import SceneryObject from "./scenery-object";
 import Vector3 from "./vector3";
+import Rotation from "./rotation";
 import SceneryParserLog from "./parsing/scenery-parser-log";
 import TrackConnection, {TrackConnectionEnd} from "./track-connection";
 import CurveHelper from "../helpers/curveHelper";
@@ -37,12 +38,12 @@ export default class Route extends SceneryObject {
         this.points = [this.pos.clone()];
     }
 
-    static fromText(text) {
+    static fromText(text, sceneryFlags) {
         const values = text.split(";");
         return new Route(
             values[2], // prefab_name
             Vector3.fromValuesArray(values, 3), // pos
-            Vector3.fromValuesArray(values, 6), // rot
+            Rotation.fromValuesArray(values, 6, sceneryFlags), // rot
             parseInt(values[9]), // track_count
             values[10], // route_name
             parseFloat(values[11]) || 0, // center_offset

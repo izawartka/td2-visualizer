@@ -1,6 +1,7 @@
 import Misc from "./misc.js";
 import SceneryParserLog from "../parsing/scenery-parser-log.js";
 import Vector3 from "../vector3.js";
+import Rotation from "../rotation.js";
 import DefinedSignalBoxes from "../defs/defined-signalboxes.js";
 
 export default class SignalBox extends Misc {
@@ -35,7 +36,7 @@ export default class SignalBox extends Misc {
         return prefabName.startsWith('SignalBox');
     }
 
-    static fromText(id, text, miscGroups = []) {        
+    static fromText(id, text, miscGroups = [], sceneryFlags) {        
         const values = text.split(";");
         const object = new SignalBox(
             id, // id
@@ -43,7 +44,7 @@ export default class SignalBox extends Misc {
             values[2], // prefab_name
             ...Misc.applyGroupTransforms(
                 Vector3.fromValuesArray(values, 3), // pos
-                Vector3.fromValuesArray(values, 6), // rot
+                Rotation.fromValuesArray(values, 6, sceneryFlags), // rot
                 miscGroups
             ),
             values[9] // name

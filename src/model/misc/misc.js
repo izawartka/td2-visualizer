@@ -1,7 +1,6 @@
-import Quaternion from "../quaternion";
+import Rotation from "../rotation";
 import SceneryObject from "../scenery-object";
 import Vector3 from "../vector3";
-import AngleHelper from "../../helpers/angleHelper";
 
 export default class Misc extends SceneryObject {
     prefab_name;
@@ -20,7 +19,7 @@ export default class Misc extends SceneryObject {
         });
     }
 
-    static fromText(id, text, miscGroups = []) {
+    static fromText(id, text, miscGroups = [], sceneryFlags) {
         const values = text.split(";");
 
         const object = new Misc(
@@ -29,7 +28,7 @@ export default class Misc extends SceneryObject {
             values[2], // prefab_name
             ...Misc.applyGroupTransforms(
                 Vector3.fromValuesArray(values, 3), // pos
-                Vector3.fromValuesArray(values, 6), // rot
+                Rotation.fromValuesArray(values, 6, sceneryFlags), // rot
                 miscGroups
             ),
             values[9] // name
@@ -39,19 +38,19 @@ export default class Misc extends SceneryObject {
     }
 
     static applyGroupTransforms(localPos, localRot, miscGroups) {
-        const localRotRad = AngleHelper.vectorDegToRad(localRot);
-        let worldQuat = Quaternion.fromEulerAnglesRad(localRotRad).normalize();
-        let worldPos = localPos.clone();
+        if (!miscGroups.length) {
+            return [ localPos, localRot, localRot.quaternion.getMiscYawData() ];
+        }
+
+        let worldQuat = localRot.quaternion;
+        let worldPos = localPos;
 
         for (const group of miscGroups) {
-            const groupQuat = group.getQuaternion();
+            const groupQuat = group.rot.quaternion;
             worldPos = groupQuat.rotateVector(worldPos).add(group.pos);
             worldQuat = groupQuat.multiply(worldQuat).normalize();
         }
 
-        const worldRot = AngleHelper.vectorRadToDeg(worldQuat.toEulerAnglesRad());
-        const yawData = worldQuat.getMiscYawData();
-
-        return [ worldPos, worldRot, yawData ];
+        return [ worldPos, Rotation.fromQuaternion(worldQuat), worldQuat.getMiscYawData() ];
     }
 }

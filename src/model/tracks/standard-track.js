@@ -1,6 +1,7 @@
 import AngleHelper from "../../helpers/angleHelper";
 import Track, {TrackShape, TrackSource} from "./track";
 import Vector3 from "../vector3";
+import Rotation from "../rotation";
 import TrackConnection, {TrackConnectionEnd} from "../track-connection";
 import {ElectrificationStatus} from "../electrification-status";
 import CurveHelper from "../../helpers/curveHelper";
@@ -51,7 +52,7 @@ export default class StandardTrack extends Track  {
         return startAngle - this.len / this.r;
     }
 
-    static fromText(text) {
+    static fromText(text, sceneryFlags) {
         const values = text.split(";");
 
         const connections = [];
@@ -61,7 +62,7 @@ export default class StandardTrack extends Track  {
         const track = new StandardTrack(
             values[1], // id
             Vector3.fromValuesArray(values, 3), // start
-            Vector3.fromValuesArray(values, 6), // rot
+            Rotation.fromValuesArray(values, 6, sceneryFlags), // rot
             parseFloat(values[9]), // len
             parseFloat(values[10]), // r
             connections,

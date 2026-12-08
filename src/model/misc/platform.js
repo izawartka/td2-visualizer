@@ -1,6 +1,7 @@
 import Misc from "./misc.js";
 import SceneryParserLog from "../parsing/scenery-parser-log.js";
 import Vector3 from "../vector3.js";
+import Rotation from "../rotation.js";
 import DefinedPlatforms from "../defs/defined-platforms.js";
 
 export default class Platform extends Misc {
@@ -18,7 +19,7 @@ export default class Platform extends Misc {
         return regex.test(prefabName);
     }
 
-    static fromText(id, text, miscGroups = []) {
+    static fromText(id, text, miscGroups = [], sceneryFlags) {
         const values = text.split(";");
         const object = new Platform(
             id, // id
@@ -26,7 +27,7 @@ export default class Platform extends Misc {
             values[2], // prefab_name
             ...Misc.applyGroupTransforms(
                 Vector3.fromValuesArray(values, 3), // pos
-                Vector3.fromValuesArray(values, 6), // rot
+                Rotation.fromValuesArray(values, 6, sceneryFlags), // rot
                 miscGroups
             ),
             values[9] // name

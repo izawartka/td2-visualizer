@@ -1,5 +1,6 @@
 import TrackObject from './track-object';
 import Vector3 from '../vector3';
+import Rotation from '../rotation';
 import SceneryParserLog from "../parsing/scenery-parser-log";
 
 export default class Derailer extends TrackObject {
@@ -31,13 +32,13 @@ export default class Derailer extends TrackObject {
         return match[1] === 'l';
     }
 
-    static fromText(text) {
+    static fromText(text, sceneryFlags) {
         const values = text.split(";");
         const obj = new Derailer(
             values[1], // id
             values[2], // prefab_name
             Vector3.fromValuesArray(values, 3), // pos
-            Vector3.fromValuesArray(values, 6), // rot
+            Rotation.fromValuesArray(values, 6, sceneryFlags), // rot
             values[9], // track_id
             values[11] // name
         );

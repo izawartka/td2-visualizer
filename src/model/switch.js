@@ -1,6 +1,7 @@
 import SceneryObject from "./scenery-object.js";
 import SceneryParserLog from "./parsing/scenery-parser-log.js";
 import Vector3 from "./vector3.js";
+import Rotation from "./rotation.js";
 import {DefinedSwitches, SwitchTrackConnectionType} from "./defs/defined-switches.js";
 import TrackConnection, {TrackConnectionEnd} from "./track-connection";
 import CurveHelper from "../helpers/curveHelper";
@@ -38,14 +39,14 @@ export default class Switch extends SceneryObject {
         this.bare_model = model.split(',')[0]?.trim() || model.trim();
     }
 
-    static fromText(text) {
+    static fromText(text, sceneryFlags) {
         const values = text.split(";");
 
         const sw = new Switch(
             values[1], // id
             values[2], // model
             Vector3.fromValuesArray(values, 3), // pos
-            Vector3.fromValuesArray(values, 6), // rot
+            Rotation.fromValuesArray(values, 6, sceneryFlags), // rot
             values[9], // data
             values[10], // id_isolation
             values[11], // id_switch

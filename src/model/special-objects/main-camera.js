@@ -1,5 +1,6 @@
 import SpecialObject from "./special-object.js";
 import Vector3 from "../vector3.js";
+import Rotation from "../rotation.js";
 
 export default class MainCamera extends SpecialObject {
     pos;
@@ -13,11 +14,11 @@ export default class MainCamera extends SpecialObject {
         });
     }
 
-    static fromText(text) {        
+    static fromText(text, sceneryFlags) {        
         const values = text.split(";");
         const mainCamera = new MainCamera(
             Vector3.fromValuesArray(values, 3), // pos
-            Vector3.fromValuesArray(values, 6), // rot
+            Rotation.fromValuesArray(values, 6, sceneryFlags), // rot
         );
 
         return mainCamera;

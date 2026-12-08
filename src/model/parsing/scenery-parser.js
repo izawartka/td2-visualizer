@@ -56,7 +56,7 @@ export default class SceneryParser {
                 return;
             }
 
-            const object = SceneryParser._parseObject(line, currentMiscGroups);
+            const object = SceneryParser._parseObject(line, currentMiscGroups, scenery.flags);
             if(!object) return; // skip null objects
 
             switch(object.type) {
@@ -83,7 +83,7 @@ export default class SceneryParser {
         return SceneryInfo.fromText(text);
     }
 
-    static _parseObject(text, currentMiscGroups) {
+    static _parseObject(text, currentMiscGroups, sceneryFlags) {
         const type = text.split(";", 2)[0];
 
         if (type === 'EndRoute' || type.indexOf("Forest") !== -1 || type.indexOf("Empty") !== -1) {
@@ -93,21 +93,21 @@ export default class SceneryParser {
 
         switch(type) {
             case 'Track':
-                return SceneryParser._parseTrack(text);
+                return SceneryParser._parseTrack(text, sceneryFlags);
             case 'TrackStructure':
-                return Switch.fromText(text);
+                return Switch.fromText(text, sceneryFlags);
             case 'TrackObject':
-                return SceneryParser._parseTrackObject(text);
+                return SceneryParser._parseTrackObject(text, sceneryFlags);
             case 'Route':
-                return Route.fromText(text);
+                return Route.fromText(text, sceneryFlags);
             case 'Misc':
-                return SceneryParser._parseMisc(text, currentMiscGroups);
+                return SceneryParser._parseMisc(text, currentMiscGroups, sceneryFlags);
             case 'CameraHome':
-                return CameraHome.fromText(text);
+                return CameraHome.fromText(text, sceneryFlags);
             case 'MainCamera':
-                return MainCamera.fromText(text);
+                return MainCamera.fromText(text, sceneryFlags);
             case 'MiscGroup':
-                const group = MiscGroup.fromText(text);
+                const group = MiscGroup.fromText(text, sceneryFlags);
                 currentMiscGroups.unshift(group);
 
                 return null;
@@ -135,11 +135,11 @@ export default class SceneryParser {
         }
     }
 
-    static _parseTrack(text) {
+    static _parseTrack(text, sceneryFlags) {
         const trackType = text.split(';', 4)[2];
         switch(trackType) {
             case 'Track':
-                return StandardTrack.fromText(text);
+                return StandardTrack.fromText(text, sceneryFlags);
             case 'BTrack':
                 return BezierTrack.fromText(text);
             default:
@@ -148,34 +148,34 @@ export default class SceneryParser {
         }
     }
 
-    static _parseTrackObject(text) {
+    static _parseTrackObject(text, sceneryFlags) {
         if(Sign.isSign(text)) {
-            return Sign.fromText(text);
+            return Sign.fromText(text, sceneryFlags);
         } else if(Signal.isSignal(text)) {
-            return Signal.fromText(text);
+            return Signal.fromText(text, sceneryFlags);
         } else if(Derailer.isDerailer(text)) {
-            return Derailer.fromText(text);
+            return Derailer.fromText(text, sceneryFlags);
         } else if(NEVP.isNEVP(text)) {
-            return NEVP.fromText(text);
+            return NEVP.fromText(text, sceneryFlags);
         } else if(SpawnPoint.isSpawnPoint(text)) {
-            return SpawnPoint.fromText(text);
+            return SpawnPoint.fromText(text, sceneryFlags);
         } else {
-            return TrackObject.fromText(text);
+            return TrackObject.fromText(text, sceneryFlags);
         }
     }
 
-    static _parseMisc(text, miscGroups) {
+    static _parseMisc(text, miscGroups, sceneryFlags) {
         const prefabName = text.split(';', 4)[2];
         const id = SceneryParser.nextMiscId++;
 
         if (Platform.isPlatform(prefabName)) {
             if(Constants.parser.skipPlatforms) return null;
-            return Platform.fromText(id, text, miscGroups);
+            return Platform.fromText(id, text, miscGroups, sceneryFlags);
         } else if(SignalBox.isSignalBox(prefabName)) {
-            return SignalBox.fromText(id, text, miscGroups);
+            return SignalBox.fromText(id, text, miscGroups, sceneryFlags);
         } else {
             if(Constants.parser.skipBaseMisc) return null;
-            return Misc.fromText(id, text, miscGroups);
+            return Misc.fromText(id, text, miscGroups, sceneryFlags);
         }
     }
 
