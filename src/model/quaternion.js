@@ -64,6 +64,14 @@ export default class Quaternion {
     }
 
     /**
+     * Create a unit quaternion from its x, y, z components, reconstructing w >= 0.
+     */
+    static fromXYZ(x, y, z) {
+        const w = Math.sqrt(Math.max(0, 1 - x * x - y * y - z * z));
+        return new Quaternion(x, y, z, w);
+    }
+
+    /**
      * Convert a Unity rotation vector (extrinsic z-x-y) in radians to a quaternion.
      */
     static fromEulerAnglesRad(vector) {
@@ -89,15 +97,20 @@ export default class Quaternion {
     toEulerAnglesRad() {
         const sinX = Math.min(Math.max(-1, 2 * (this.w * this.x - this.y * this.z)), 1);
         const xRad = Math.asin(sinX);
+
+        if (Math.abs(sinX) > 1 - 1e-6) {
+            // Gimbal lock: only y and z combined are defined, so assume z = 0 and take y from the remaining matrix terms
+            const yRad = Math.atan2(
+                2 * (this.w * this.y - this.x * this.z),
+                1 - 2 * (this.y * this.y + this.z * this.z)
+            );
+            return new Vector3(xRad, yRad, 0);
+        }
+
         const yRad = Math.atan2(
             2 * (this.x * this.z + this.w * this.y),
             1 - 2 * (this.x * this.x + this.y * this.y)
         );
-
-        if (Math.abs(sinX) > 1 - 1e-6) {
-            return new Vector3(xRad, yRad, 0);
-        }
-
         const zRad = Math.atan2(
             2 * (this.x * this.y + this.w * this.z),
             1 - 2 * (this.x * this.x + this.z * this.z)
