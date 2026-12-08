@@ -85,6 +85,15 @@ const DefinedSignalBoxes = {
     "SignalBoxE_m": {
         rot: 1
     },
+    "SignalBox_Lask_Ls1": {},
+    "SignalBox_Lask_Ls": {},
+    "SignalBoxDabrowa_m": {},
+    "SignalBoxPierzyska": {
+        rot: 3
+    },
+    "SignalBox_Pabianice_Pc": {
+        rot: 1
+    },
     "SignalBoxEmptyControlBase": {
         empty: true
     }
