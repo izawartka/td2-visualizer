@@ -6,10 +6,10 @@ import argparse
 #
 #    [ TD2 SCENERY PROCESSOR ]
 #    by masuo
-#    v1.9
+#    v1.10
 #
 
-BAD_WORDS = ['Fence', 'TerrainPoint', 'Wires']
+BAD_WORDS = ['Fence', 'TerrainPoint', 'Wires', 'TerrainVegetation']
 MISC_REGEX = r'^(?:MiscGroup.*|Misc;[^;]*;(?:SignalBox|wgt_peron|peron|platform).*)$'
 
 def should_exclude(line: str) -> bool:

@@ -127,6 +127,7 @@ export default class SceneryParser {
             case 'SSPController':
             case 'TerrainGroup':
             case 'EndTerrainGroup':
+            case 'TerrainVegetation':
             case '':
                 return null;
             default:
