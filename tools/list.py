@@ -9,6 +9,11 @@ import locale
 #    by masuo
 #    v1.1
 #
+#    Scans a directory for .lite.sc files and generates a JSON file containing their names and version information.
+#
+#    Basic usage:
+#    py tools/list.py <input_directory> --output-file <output_file.json>
+#
 
 def parse_args():
     parser = argparse.ArgumentParser(description="List and save .lite.sc files from a directory")

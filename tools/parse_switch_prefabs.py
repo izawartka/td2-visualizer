@@ -13,9 +13,12 @@ import argparse
 #    by dkgl
 #    v1.1
 #
-#   The assets are exported using https://github.com/AssetRipper/AssetRipper in the "Export Unity Project" mode.
-#   Pass the path to the "(...)/ExportedProject/Assets/Resources/track structures" directory as a command line argument to this script.
+#    Parses Unity switch (track structure) prefabs (.prefab) exported from TD2 and extracts the switch track data into a JSON-like format
+#    used in defined-switches.js. The assets can be exported using https://github.com/AssetRipper/AssetRipper in the "Export Unity Project" mode.
+#    Pass the path to the "(...)/ExportedProject/Assets/Resources/track structures" directory as a command line argument to this script.
 #
+#    Basic usage:
+#    py tools/parse_switch_prefabs.py <input_path>
 #
 
 args = None

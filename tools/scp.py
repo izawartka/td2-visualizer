@@ -8,6 +8,12 @@ import argparse
 #    by masuo
 #    v1.10
 #
+#    Processes scenery files (.sc) in a given directory to create their "lite" 
+#    versions (.lite.sc) by filtering out information unnecessary for the visualizer.
+#    
+#    Basic usage:
+#    py tools/scp.py <input_directory> <output_directory>
+#
 
 BAD_WORDS = ['Fence', 'TerrainPoint', 'Wires', 'TerrainVegetation']
 MISC_REGEX = r'^(?:MiscGroup.*|Misc;[^;]*;(?:SignalBox|wgt_peron|peron|platform).*)$'
