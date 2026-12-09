@@ -69,8 +69,15 @@ export default class Scenery
         if(this.signalBoxes.length === 0) return null;
 
         const mainSignalBoxName = this.objects.special?.SceneryInfo?.['main_signalbox'];
-        const foundMainSignalBox = this.signalBoxes.find(sb => sb.name === mainSignalBoxName);
-        return foundMainSignalBox || this.signalBoxes[0];
+        if (!mainSignalBoxName) return this.signalBoxes[0];
+
+        const mainSignalBox = this.signalBoxes.find(sb => sb.name === mainSignalBoxName);
+        if (mainSignalBox) return mainSignalBox;
+
+        const fallbackMainSignalBox = this.signalBoxes.find(sb => sb.name.split(/[\s_\-\[\]]+/).includes(mainSignalBoxName));
+        if (fallbackMainSignalBox) return fallbackMainSignalBox;
+
+        return this.signalBoxes[0];
     }
 
     _applyCategory(category) {
