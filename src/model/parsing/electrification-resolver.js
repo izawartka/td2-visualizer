@@ -164,6 +164,13 @@ export default class ElectrificationResolver {
         track.connections.forEach(connection => {
             if (skipTrackId === connection.otherTrackId) return;
             if (additionalSkipIds.includes(connection.otherTrackId)) return;
+            if (!connection.otherTrack) {
+                this._passWarn(
+                    'electrificationConnectionMissing',
+                    `Track ${track.id} has a connection to track ${connection.otherTrackId} which is missing`
+                );
+                return;
+            }
             this._propagate(connection.otherTrack, track.id, track.electrificationStatus);
         });
     }

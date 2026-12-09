@@ -61,6 +61,7 @@ const Constants = {
         tracksConnectionTestSwitchRelated: true,
         electrificationNevpNotApplied: false,
         electrificationConflict: false,
+        electrificationConnectionMissing: false,
         electrificationResolverError: true,
         electrificationResolverWarnings: true,
         signalElemsUnknownPrefab: true,
