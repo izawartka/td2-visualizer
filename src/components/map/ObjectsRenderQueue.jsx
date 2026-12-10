@@ -12,6 +12,7 @@ import ElectrificationStatusPopup from './additional-layer-components/Electrific
 import SpawnPointRenderer from './object-renderers/SpawnPointRenderer';
 import IsolationEndRenderer from './object-renderers/IsolationEndRenderer';
 import PlatformRenderer from './object-renderers/PlatformRenderer';
+import TrackEndRenderer from './object-renderers/TrackEndRenderer';
 import Constants from '../../helpers/constants';
 import {TrackSource} from "../../model/tracks/track";
 
@@ -32,6 +33,14 @@ const ObjectRendererQueue = [
         ],
         'cond': (layers) => layers['tracks'],
         'pointerEvents': true
+    },
+    {
+        'name': 'track-ends',
+        'category': 'tracks',
+        'trackSources': [TrackSource.STANDARD, TrackSource.SWITCH],
+        'renderer': TrackEndRenderer,
+        'cond': (layers) => layers['tracks'],
+        'usesObjectDetails': true
     },
     {
         'name': 'isolations-ends',

@@ -66,6 +66,10 @@
     fill: #ffa;
 }
 
+.map path.track-end-marker {
+    fill: none;
+}
+
 .map path.isolation-end-marker {
     stroke: #ffa;
     stroke-width: 0.5px;

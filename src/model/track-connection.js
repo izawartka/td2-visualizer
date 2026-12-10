@@ -3,6 +3,10 @@ export const TrackConnectionEnd = {
     END: Symbol('TrackConnectionEnd.END'),
 };
 
+export function getEndName(end) {
+    return end === TrackConnectionEnd.START ? 'start' : 'end';
+}
+
 export function getOtherEnd(end) {
     return {
         [TrackConnectionEnd.START]: TrackConnectionEnd.END,

@@ -1,5 +1,8 @@
 import { useMemo } from "react";
 import { TrackConnectionEnd } from "../../../model/track-connection";
+import { getTrackEndCrossPath } from "./utils/trackEndGeometry";
+
+const markerLength = 3;
 
 export default function IsolationEndRenderer(props) {
     const { object } = props;
@@ -26,15 +29,8 @@ function IsolationEndMarker(props) {
 
     if (!isShown) return null;
 
-    const pos = object.getEndPos(end);
-    const [x, y] = pos.toSVGCoords();
-    const angle = object.getAngleXZForEnd(end);
-
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-
     return <path
         className="isolation-end-marker"
-        d={`M ${x - 1.5 * cos} ${y - 1.5 * sin} L ${x + 1.5 * cos} ${y + 1.5 * sin}`}
+        d={getTrackEndCrossPath(object, end, markerLength)}
     />
 }

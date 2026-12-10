@@ -2,6 +2,8 @@ import SceneryObject from "../scenery-object";
 import { ElectrificationStatus } from "../electrification-status";
 import {TrackConnectionEnd} from "../track-connection";
 
+const zeroLengthThresholdSq = 0.001;
+
 export const TrackSource = {
     STANDARD: Symbol("TrackSource.STANDARD"),
     SWITCH: Symbol("TrackSource.SWITCH"),
@@ -57,6 +59,10 @@ export default class Track extends SceneryObject {
         return materials[0] === 'none-slp' && materials[2] === 'trans-mat';
     }
 
+    isUnusedSwitchTrack() {
+        return this.source === TrackSource.SWITCH && this.connections.length === 0;
+    }
+
     getStartAngleXZ() {
         throw new Error("getStartAngleXZ() must be implemented in subclass");
     }
@@ -70,12 +76,25 @@ export default class Track extends SceneryObject {
         else return this.getEndAngleXZ();
     }
 
+    getOutwardAngleXZ(end) {
+        const angle = this.getAngleXZForEnd(end);
+        return end === TrackConnectionEnd.START ? angle + Math.PI : angle;
+    }
+
     getPointAtDist(_dist, _fromEnd) {
         throw new Error("getPointAtDist() must be implemented in subclass");
     }
 
     static slopesFromText(text) {
         return text.split(",", 2).map((slope) => parseFloat(slope));
+    }
+
+    hasEndConnection(end) {
+        return this.connections.some((connection) => connection.end === end);
+    }
+
+    hasZeroLength() {
+        return this.points.start.distanceSq(this.points.end) < zeroLengthThresholdSq;
     }
 
     getEndPos(end) {

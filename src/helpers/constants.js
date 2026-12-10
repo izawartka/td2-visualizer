@@ -17,7 +17,9 @@ const Constants = {
         mapZoomObjectDetailsThreshold: 0.5,
         distanceMeterMaxMovePx: 10,
         routeTextMinZoom: 1.5,
-        routeTextMaxZoom: 3
+        routeTextMaxZoom: 3,
+        trackEndMarkerWidth: 3.0,
+        trackEndMarkerLength: 1.0,
     },
     parser: {
         logSceneryAfterFinished: readEnvBool('VITE_DO_LOG_SCENERY') ?? false,
