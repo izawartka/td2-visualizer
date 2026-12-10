@@ -4,7 +4,7 @@ import {TrackConnectionEnd} from "../track-connection";
 
 const { START, END } = TrackConnectionEnd;
 const INTERNAL = Symbol('SwitchTrackConnectionType.INTERNAL');
-const EXTERNAL = Symbol('SwitchTrackConnectionType.INTERNAL');
+const EXTERNAL = Symbol('SwitchTrackConnectionType.EXTERNAL');
 export const SwitchTrackConnectionType = { INTERNAL, EXTERNAL };
 
 export const DefinedSwitches = {
@@ -60,7 +60,6 @@ export const DefinedSwitches = {
         },
         isolationLabelPos: new Vector3(0, 0, 0),
     },
-    // In "Rkpd 60E1-190-1_9" the default connections are really messed up, fixed manually
     'Rkpd 60E1-190-1_9': {
         tracks: {
             'I0': {dataIndex: 0, radius: 0, length: 6.06, pos: new Vector3(-0.918, 0.0, -16.557), rot: new Quaternion(0.0, 0.027660779099185687, 0.0, 0.9996173674459773), speedLimit: 999, connections: [{type: EXTERNAL, end: START}, {type: INTERNAL, end: END, internalId: "I4"}, {type: INTERNAL, end: END, internalId: "I6"}]},
@@ -822,11 +821,11 @@ export const DefinedSwitches = {
     },
     'Rz 60E1-2500-1_26.5 L': {
         tracks: {
-            'I0': {dataIndex: 0, radius: 0, length: 0.001, pos: new Vector3(-0.28698993, 53.79129, 39.312527), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: EXTERNAL, end: START}, {type: INTERNAL, end: END, internalId: "I2"}, {type: INTERNAL, end: END, internalId: "I1"}]},
-            'I1': {dataIndex: 1, radius: 0, length: 28.291822, pos: new Vector3(-0.28698993, 53.79129, 39.312527), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: INTERNAL, end: START, internalId: "I0"}, {type: INTERNAL, end: END, internalId: "I3"}]},
-            'I2': {dataIndex: 2, radius: 2500, length: 28.291822, pos: new Vector3(-0.28698993, 53.79129, 39.312527), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 130, connections: [{type: INTERNAL, end: START, internalId: "I0"}, {type: INTERNAL, end: END, internalId: "I4"}]},
-            'I3': {dataIndex: 3, radius: 0, length: 66.014244, pos: new Vector3(-0.28698993, 53.79129, 67.604349), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: INTERNAL, end: START, internalId: "I1"}, {type: EXTERNAL, end: END}]},
-            'I4': {dataIndex: 4, radius: 2500, length: 66.00306, pos: new Vector3(-0.4470284, 53.79129, 67.603747), rot: new Quaternion(0.0, -0.005658334951873111, 0.0, 0.9999839914946501), speedLimit: 130, connections: [{type: INTERNAL, end: START, internalId: "I2"}, {type: EXTERNAL, end: END}]},
+            'I0': {dataIndex: 0, radius: 0, length: 0.001, pos: new Vector3(0.0, 0.0, 0.0), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: EXTERNAL, end: START}, {type: INTERNAL, end: END, internalId: "I2"}, {type: INTERNAL, end: END, internalId: "I1"}]},
+            'I1': {dataIndex: 1, radius: 0, length: 28.291822, pos: new Vector3(0.0, 0.0, 0.0), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: INTERNAL, end: START, internalId: "I0"}, {type: INTERNAL, end: END, internalId: "I3"}]},
+            'I2': {dataIndex: 2, radius: 2500, length: 28.291822, pos: new Vector3(0.0, 0.0, 0.0), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 130, connections: [{type: INTERNAL, end: START, internalId: "I0"}, {type: INTERNAL, end: END, internalId: "I4"}]},
+            'I3': {dataIndex: 3, radius: 0, length: 66.014244, pos: new Vector3(0.0, 0.0, 28.291822), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: INTERNAL, end: START, internalId: "I1"}, {type: EXTERNAL, end: END}]},
+            'I4': {dataIndex: 4, radius: 2500, length: 66.00306, pos: new Vector3(-0.16003847, 0.0, 28.29122), rot: new Quaternion(0.0, -0.005658334951873111, 0.0, 0.9999839914946501), speedLimit: 130, connections: [{type: INTERNAL, end: START, internalId: "I2"}, {type: EXTERNAL, end: END}]},
         },
         isolationLabelPos: new Vector3(0, 0, 6),
     },
@@ -904,6 +903,30 @@ export const DefinedSwitches = {
         },
         isolationLabelPos: new Vector3(0, 0, 6),
     },
+    'Rz 60E1-500-1_14 L': {
+        tracks: {
+            'I0': {dataIndex: 0, radius: 0, length: 0.001, pos: new Vector3(0.0, 0.0, 0.0), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: EXTERNAL, end: START}, {type: INTERNAL, end: END, internalId: "I2"}, {type: INTERNAL, end: END, internalId: "I1"}]},
+            'I1': {dataIndex: 1, radius: 0, length: 10.700654, pos: new Vector3(0.0, 0.0, 0.0), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: INTERNAL, end: START, internalId: "I0"}, {type: INTERNAL, end: END, internalId: "I3"}]},
+            'I2': {dataIndex: 2, radius: 500, length: 10.700654, pos: new Vector3(0.0, 0.0, 0.0), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 65, connections: [{type: INTERNAL, end: START, internalId: "I0"}, {type: INTERNAL, end: END, internalId: "I4"}]},
+            'I3': {dataIndex: 3, radius: 0, length: 24.968193, pos: new Vector3(0.0, 0.0, 10.700654), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: INTERNAL, end: START, internalId: "I1"}, {type: INTERNAL, end: END, internalId: "I5"}]},
+            'I4': {dataIndex: 4, radius: 500, length: 24.95308, pos: new Vector3(-0.11450052, 0.0, 10.699838), rot: new Quaternion(0.0, -0.010700451449221859, 0.0, 0.9999427485305261), speedLimit: 65, connections: [{type: INTERNAL, end: START, internalId: "I2"}, {type: INTERNAL, end: END, internalId: "I6"}]},
+            'I5': {dataIndex: 5, radius: 0, length: 6.7030673, pos: new Vector3(0.0, 0.0, 35.668846), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: INTERNAL, end: START, internalId: "I3"}, {type: EXTERNAL, end: END}]},
+            'I6': {dataIndex: 6, radius: 0, length: 6.7030673, pos: new Vector3(-1.2706649, 0.0, 35.623528), rot: new Quaternion(0.0, -0.03564617903739559, 0.0, 0.9993644730127413), speedLimit: 65, connections: [{type: INTERNAL, end: START, internalId: "I4"}, {type: EXTERNAL, end: END}]},
+        },
+        isolationLabelPos: new Vector3(0, 0, 6),
+    },
+    'Rz 60E1-500-1_14 R': {
+        tracks: {
+            'I0': {dataIndex: 0, radius: 0, length: 0.001, pos: new Vector3(0.0, 0.0, 0.0), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: EXTERNAL, end: START}, {type: INTERNAL, end: END, internalId: "I2"}, {type: INTERNAL, end: END, internalId: "I1"}]},
+            'I1': {dataIndex: 1, radius: 0, length: 10.700654, pos: new Vector3(0.0, 0.0, 0.0), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: INTERNAL, end: START, internalId: "I0"}, {type: INTERNAL, end: END, internalId: "I3"}]},
+            'I2': {dataIndex: 2, radius: -500, length: 10.700654, pos: new Vector3(0.0, 0.0, 0.0), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 65, connections: [{type: INTERNAL, end: START, internalId: "I0"}, {type: INTERNAL, end: END, internalId: "I4"}]},
+            'I3': {dataIndex: 3, radius: 0, length: 24.968193, pos: new Vector3(0.0, 0.0, 10.700654), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: INTERNAL, end: START, internalId: "I1"}, {type: INTERNAL, end: END, internalId: "I5"}]},
+            'I4': {dataIndex: 4, radius: -500, length: 24.95308, pos: new Vector3(0.11450052, 0.0, 10.699838), rot: new Quaternion(0.0, 0.010700451449221859, 0.0, 0.9999427485305261), speedLimit: 65, connections: [{type: INTERNAL, end: START, internalId: "I2"}, {type: INTERNAL, end: END, internalId: "I6"}]},
+            'I5': {dataIndex: 5, radius: 0, length: 6.7030673, pos: new Vector3(0.0, 0.0, 35.668846), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: INTERNAL, end: START, internalId: "I3"}, {type: EXTERNAL, end: END}]},
+            'I6': {dataIndex: 6, radius: 0, length: 6.7030673, pos: new Vector3(1.2706649, 0.0, 35.623528), rot: new Quaternion(0.0, 0.03564617903739559, 0.0, 0.9993644730127412), speedLimit: 65, connections: [{type: INTERNAL, end: START, internalId: "I4"}, {type: EXTERNAL, end: END}]},
+        },
+        isolationLabelPos: new Vector3(0, 0, 6),
+    },
     'Rz 60E1-760-1_14 L': {
         tracks: {
             'I0': {dataIndex: 0, radius: 0, length: 0.001, pos: new Vector3(0.0, 0.0, 0.0), rot: new Quaternion(0.0, 0.0, 0.0, 1.0), speedLimit: 999, connections: [{type: EXTERNAL, end: START}, {type: INTERNAL, end: END, internalId: "I2"}, {type: INTERNAL, end: END, internalId: "I1"}]},
@@ -923,5 +946,5 @@ export const DefinedSwitches = {
             'I4': {dataIndex: 4, radius: -760, length: 40.63951, pos: new Vector3(0.120859146, 0.0, 13.553442), rot: new Quaternion(0.0, 0.008917093017261584, 0.0, 0.999960241935709), speedLimit: 85, connections: [{type: INTERNAL, end: START, internalId: "I2"}, {type: EXTERNAL, end: END}]},
         },
         isolationLabelPos: new Vector3(0, 0, 6),
-    }
+    },
 };
