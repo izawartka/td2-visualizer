@@ -13,10 +13,16 @@ export default class StandardTrack extends Track  {
         end: Vector3.zero(),
         middle: Vector3.zero(),
     };
+    /**
+     * Whether the elevation along the track comes from its slopes (flat rotation)
+     * rather than from the tilt of its rotation, which already includes the slope
+     */
+    elevationFromSlopes;
 
-    constructor(id, start, rot, len, r, connections, id_station, start_slope, end_slope, id_isolation, prefab_name, maxspeed, derailspeed, source) {
+    constructor(id, start, rot, len, r, connections, id_station, start_slope, end_slope, id_isolation, prefab_name, maxspeed, derailspeed, source, elevationFromSlopes) {
         const shape = r === 0 ? TrackShape.STRAIGHT : TrackShape.ARC;
         super(id, start, rot, len, r, connections, id_station, start_slope, end_slope, id_isolation, prefab_name, maxspeed, derailspeed, source, shape);
+        this.elevationFromSlopes = elevationFromSlopes;
         this._calcPoints();
     }
 
@@ -32,7 +38,7 @@ export default class StandardTrack extends Track  {
 
         const curveEnd = CurveHelper.calculateCurveEndStandard(this.r, dist).endPos;
 
-        if (this.source === TrackSource.STANDARD) {
+        if (this.elevationFromSlopes) {
             curveEnd.y += (this.start_slope + this.end_slope) / 2000 * dist;
         }
 
@@ -73,6 +79,7 @@ export default class StandardTrack extends Track  {
             parseFloat(values[20]) || 0, // maxspeed
             parseFloat(values[21]) || 0, // derailspeed,
             TrackSource.STANDARD,
+            true, // elevationFromSlopes
         );
 
         return track;
@@ -100,6 +107,7 @@ export default class StandardTrack extends Track  {
             null, // maxspeed,
             null, // derailspeed,
             TrackSource.ROUTE,
+            false, // elevationFromSlopes
         );
         track.electrificationStatus = electrified ? ElectrificationStatus.ELECTRIFIED : ElectrificationStatus.NON_ELECTRIFIED;
         track.route = route;
@@ -118,6 +126,7 @@ export default class StandardTrack extends Track  {
             Math.min(switchObj.maxspeed, speed_limit),
             Math.min(switchObj.derailspeed, speed_limit),
             TrackSource.SWITCH,
+            false, // elevationFromSlopes
         );
         track.switch = switchObj;
         return track;
