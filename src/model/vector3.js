@@ -46,19 +46,44 @@ export default class Vector3 {
         const cosZ = Math.cos(az);
         const sinZ = Math.sin(az);
 
-        // Rotate around Y
-        let x = this.x * cosY + this.z * sinY;
-        let z = -this.x * sinY + this.z * cosY;
+        // Rotate around Z
+        const x1 = this.x * cosZ - this.y * sinZ;
+        const y1 = this.x * sinZ + this.y * cosZ;
 
         // Rotate around X
-        let y = this.y * cosX - z * sinX;
-        z = this.y * sinX + z * cosX;
+        const y2 = y1 * cosX - this.z * sinX;
+        const z2 = y1 * sinX + this.z * cosX;
 
-        // Rotate around Z
-        x = x * cosZ - y * sinZ;
-        y = x * sinZ + y * cosZ;
+        // Rotate around Y
+        const x3 = x1 * cosY + z2 * sinY;
+        const z3 = -x1 * sinY + z2 * cosY;
 
-        return new Vector3(x, y, z);
+        return new Vector3(x3, y2, z3);
+    }
+
+    rotateInverse(rot) {
+        const [ax, ay, az] = rot.toArray();
+
+        const cosX = Math.cos(ax);
+        const sinX = Math.sin(ax);
+        const cosY = Math.cos(ay);
+        const sinY = Math.sin(ay);
+        const cosZ = Math.cos(az);
+        const sinZ = Math.sin(az);
+
+        // Rotate around Y by -ay
+        const x1 = this.x * cosY - this.z * sinY;
+        const z1 = this.x * sinY + this.z * cosY;
+
+        // Rotate around X by -ax
+        const y2 = this.y * cosX + z1 * sinX;
+        const z2 = -this.y * sinX + z1 * cosX;
+
+        // Rotate around Z by -az
+        const x3 = x1 * cosZ + y2 * sinZ;
+        const y3 = -x1 * sinZ + y2 * cosZ;
+
+        return new Vector3(x3, y3, z2);
     }
 
     toPrecision(precision = 3) {
@@ -142,7 +167,7 @@ export default class Vector3 {
 
     toLocal(parentPos, parentRot = Vector3.zero()) {
         const localPos = this.sub(parentPos);
-        return localPos.rotate(parentRot.negate());
+        return localPos.rotateInverse(parentRot);
     }
 
     length() {
