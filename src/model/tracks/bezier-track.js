@@ -48,6 +48,7 @@ export default class BezierTrack extends Track
     getPointAtDist(dist, fromEnd = TrackConnectionEnd.START) {
         if (fromEnd === TrackConnectionEnd.END) return this.getPointAtDist(this.len - dist, TrackConnectionEnd.START);
         // TODO: This is just an approximation for a Bezier curve
+        if (this.len === 0) return this.points.start.clone();
         return this._getPointAtT(dist / this.len);
     }
 

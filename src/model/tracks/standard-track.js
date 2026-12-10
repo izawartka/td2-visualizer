@@ -122,7 +122,7 @@ export default class StandardTrack extends Track  {
             start_slope,
             end_slope,
             switchObj.id_isolation,
-            switchObj.prefab_name,
+            switchObj.track_prefab_name,
             Math.min(switchObj.maxspeed, speed_limit),
             Math.min(switchObj.derailspeed, speed_limit),
             TrackSource.SWITCH,
