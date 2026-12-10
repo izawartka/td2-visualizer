@@ -114,7 +114,7 @@ export default class StandardTrack extends Track  {
         return track;
     }
 
-    static createSwitchTrack(switchObj, id, start, rot, len, r, connections, start_slope, end_slope, speed_limit) {
+    static createSwitchTrack(switchObj, id, start, rot, len, r, connections, start_slope, end_slope, speed_limit, elevationFromSlopes) {
         const track = new StandardTrack(
             id, start, rot, len, r,
             connections,
@@ -126,7 +126,7 @@ export default class StandardTrack extends Track  {
             Math.min(switchObj.maxspeed, speed_limit),
             Math.min(switchObj.derailspeed, speed_limit),
             TrackSource.SWITCH,
-            false, // elevationFromSlopes
+            elevationFromSlopes,
         );
         track.switch = switchObj;
         return track;

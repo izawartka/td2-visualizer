@@ -3,6 +3,7 @@ import SceneryParserLog from "./parsing/scenery-parser-log.js";
 import Vector3 from "./vector3.js";
 import Rotation from "./rotation.js";
 import {DefinedSwitches, SwitchTrackConnectionType} from "./defs/defined-switches.js";
+import {DefinedSwitchesV2} from "./defs/defined-switches-v2.js";
 import TrackConnection, {TrackConnectionEnd} from "./track-connection";
 import CurveHelper from "../helpers/curveHelper";
 import AngleHelper from "../helpers/angleHelper";
@@ -23,8 +24,15 @@ export default class Switch extends SceneryObject {
     tracks = [];
     def = null;
     isolation_id_pos = null;
+    /**
+     * V2 switches have a flat rotation and explicit slopes distributed along their tracks,
+     * older ones get their slopes from the tilt of their rotation
+     */
+    isV2 = false;
+    start_slope = null;
+    end_slope = null;
 
-    constructor(id, model, pos, rot, data, id_isolation, id_switch, maxspeed, derailspeed, track_prefab_name) {
+    constructor(id, model, pos, rot, data, id_isolation, id_switch, maxspeed, derailspeed, track_prefab_name, isV2 = false, start_slope = null, end_slope = null) {
         super(id, pos, rot);
         Object.assign(this, {
             model,
@@ -33,7 +41,10 @@ export default class Switch extends SceneryObject {
             id_isolation,
             maxspeed,
             derailspeed,
-            track_prefab_name
+            track_prefab_name,
+            isV2,
+            start_slope,
+            end_slope
         });
 
         this.bare_model = model.split(',')[0]?.trim() || model.trim();
@@ -41,6 +52,9 @@ export default class Switch extends SceneryObject {
 
     static fromText(text, sceneryFlags) {
         const values = text.split(";");
+
+        const isV2 = Switch._isV2Line(values);
+        if (isV2) values.splice(3, 1);
 
         const sw = new Switch(
             values[1], // id
@@ -52,10 +66,18 @@ export default class Switch extends SceneryObject {
             values[11], // id_switch
             parseFloat(values[13]) || 0, // maxspeed
             parseFloat(values[14]) || 0, // derailspeed
-            values[15] // track_prefab_name
+            values[15], // track_prefab_name
+            isV2,
+            isV2 ? parseFloat(values[32]) || 0 : null, // start_slope
+            isV2 ? parseFloat(values[33]) || 0 : null, // end_slope
         );
 
         return sw;
+    }
+
+    static _isV2Line(values) {
+        const flag = values[3];
+        return flag === 'True' || flag === 'False';
     }
 
     applyObject(scenery) {
@@ -67,7 +89,8 @@ export default class Switch extends SceneryObject {
             return;
         }
 
-        const def = DefinedSwitches[this.bare_model] || null;
+        const definitions = this.isV2 ? DefinedSwitchesV2 : DefinedSwitches;
+        const def = definitions[this.bare_model] || null;
 
         if (!def) {
             SceneryParserLog.warn('switchUndefinedModel', `Switch ${this.id} has an undefined model "${this.bare_model}"`);
@@ -143,6 +166,15 @@ export default class Switch extends SceneryObject {
         return connections;
     }
 
+    _getProfiledSlopes(slopeProfile) {
+        const slopeChange = this.end_slope - this.start_slope;
+        return {
+            startSlope: this.start_slope + slopeChange * slopeProfile.startFraction,
+            endSlope: this.start_slope + slopeChange * slopeProfile.endFraction,
+            startElevation: this.start_slope * slopeProfile.elevationPerStartSlope + slopeChange * slopeProfile.elevationPerSlopeChange,
+        };
+    }
+
     _createSwitchTrackFromDef(scenery, switchDef, trackDef, ids) {
         if (trackDef.dataIndex >= ids.length) {
             SceneryParserLog.warn(
@@ -160,23 +192,31 @@ export default class Switch extends SceneryObject {
             trackDef.rot
         );
 
-        const calculatedSlopes = CurveHelper.calculateSlopesFromQuaternion(
-            rotationQuat,
-            trackDef.radius,
-            trackDef.length
-        );
+        let trackStartPos = startPos;
+        let slopes;
+        if (this.isV2) {
+            slopes = this._getProfiledSlopes(trackDef.slopeProfile);
+            trackStartPos = startPos.add(new Vector3(0, slopes.startElevation, 0));
+        } else {
+            slopes = CurveHelper.calculateSlopesFromQuaternion(
+                rotationQuat,
+                trackDef.radius,
+                trackDef.length
+            );
+        }
 
         const track = StandardTrack.createSwitchTrack(
             this,
             trackId,
-            startPos,
+            trackStartPos,
             rotationDeg,
             trackDef.length,
             trackDef.radius,
             connections,
-            calculatedSlopes.startSlope,
-            calculatedSlopes.endSlope,
-            trackDef.speedLimit ?? 999
+            slopes.startSlope,
+            slopes.endSlope,
+            trackDef.speedLimit ?? 999,
+            this.isV2
         );
         scenery.addObject(track);
         return track;
