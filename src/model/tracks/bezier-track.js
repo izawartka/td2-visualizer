@@ -60,6 +60,20 @@ export default class BezierTrack extends Track
         return this.points.control2.atanY(this.points.end);
     }
 
+    /**
+     * The slope field of Bezier tracks often disagrees with their geometry,
+     * so the slope is taken from the curve tangent instead
+     */
+    getOutwardSlope(end) {
+        const [from, to] = end === TrackConnectionEnd.START
+            ? [this.points.control1, this.points.start]
+            : [this.points.control2, this.points.end];
+        const horizontalDistance = from.distanceExcludeY(to);
+        if (horizontalDistance === 0) return NaN;
+
+        return (to.y - from.y) / horizontalDistance * 1000;
+    }
+
     static fromText(text) {
         const values = text.split(";");
 
@@ -75,12 +89,13 @@ export default class BezierTrack extends Track
             Vector3.fromValuesArray(values, 12), // control2
             connections,
             values[17], // id_station
-            ...Track.slopesFromText(values[18]), // start_slope, end_slope
+            ...Track.numberPairFromText(values[18]), // start_slope, end_slope
             values[21], // id_isolation
             values[23], // prefab_name
             parseFloat(values[24]) || 0, // maxspeed
             parseFloat(values[25]) || 0 // derailspeed
         );
+        [track.start_cant, track.end_cant] = Track.numberPairFromText(values[19]);
 
         return track;
     }

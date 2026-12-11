@@ -30,6 +30,8 @@ export default class Track extends SceneryObject {
     connections = [];
     start_slope;
     end_slope;
+    start_cant = 0;
+    end_cant = 0;
     prefab_name;
     switch = null;
     route = null;
@@ -83,12 +85,21 @@ export default class Track extends SceneryObject {
         return end === TrackConnectionEnd.START ? angle + Math.PI : angle;
     }
 
+    getOutwardSlope(end) {
+        return end === TrackConnectionEnd.START ? -this.start_slope : this.end_slope;
+    }
+
+    getOutwardCant(end) {
+        return end === TrackConnectionEnd.START ? -this.start_cant : this.end_cant;
+    }
+
     getPointAtDist(_dist, _fromEnd) {
         throw new Error("getPointAtDist() must be implemented in subclass");
     }
 
-    static slopesFromText(text) {
-        return text.split(",", 2).map((slope) => parseFloat(slope));
+    static numberPairFromText(text) {
+        const [start, end = start] = (text ?? '').split(",", 2).map((value) => parseFloat(value) || 0);
+        return [start, end];
     }
 
     static isMaxspeedAboveDerailspeed(maxspeed, derailspeed) {

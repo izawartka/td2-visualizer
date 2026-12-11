@@ -21,6 +21,7 @@ import SpawnPoint from '../track-objects/spawn-point';
 import Platform from '../misc/platform';
 import { attachSigns } from './attach-signs';
 import {connectTracks} from "./connect-tracks";
+import { testTrackConnections } from './test-track-connections';
 import { checkSceneryContents } from './check-scenery-contents';
 import MiscGroup from '../misc-group';
 import Vector3 from '../vector3';
@@ -93,6 +94,7 @@ export default class SceneryParser {
         scenery.applyObjects();
         connectTracks(scenery);
 
+        if(Constants.parser.runTracksConnectionTest) testTrackConnections(scenery);
         if(Constants.parser.resolveElectrification) ElectrificationResolver.resolveScenery(scenery);
         if(Constants.parser.attachSigns) attachSigns(scenery);
         checkSceneryContents(scenery);

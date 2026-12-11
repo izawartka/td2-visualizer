@@ -30,6 +30,11 @@ const Constants = {
         alwaysShowLogDialog: false,
         runTracksConnectionTest: false,
         tracksConnectionTestIgnoreY: true,
+        tracksConnectionTestMaxGap: 0.22, // m
+        tracksConnectionTestMaxKink: 2, // deg
+        tracksConnectionTestMaxSlopeJump: 10, // per mille
+        tracksConnectionTestMaxCantJump: 0.5,
+        tracksConnectionTestEndsMaxDistance: 0.5, // m
         resolveElectrification: true,
         skipElectrificationErrorsPropagation: false,
         attachSigns: true,
@@ -60,8 +65,12 @@ const Constants = {
         signalBoxUndefinedPrefabName: true,
         invalidSceneryInfoVersion: true,
         signUndefinedPrefabName: true,
-        tracksConnectionTest: true,
-        tracksConnectionTestSwitchRelated: true,
+        trackConnectionNotMutual: false,
+        trackConnectionGap: false,
+        trackConnectionKink: false,
+        trackConnectionSlopeJump: false,
+        trackConnectionCantJump: false,
+        trackEndsNotConnected: false,
         electrificationNevpNotApplied: false,
         electrificationConflict: false,
         electrificationConnectionMissing: false,

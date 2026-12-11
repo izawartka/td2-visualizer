@@ -31,6 +31,11 @@ const DefinedProblems = {
         priority: ProblemPriority.HIGH,
         category: ProblemCategory.ROUTES,
     },
+    trackConnectionNotMutual: {
+        title: 'One-sided track connection',
+        priority: ProblemPriority.HIGH,
+        category: ProblemCategory.TRACKS,
+    },
     routeInvalidSegment: {
         title: 'Invalid route segment',
         priority: ProblemPriority.HIGH,
@@ -56,6 +61,16 @@ const DefinedProblems = {
         priority: ProblemPriority.MEDIUM,
         category: ProblemCategory.ELECTRIFICATION,
     },
+    trackConnectionGap: {
+        title: 'Gap between connected tracks',
+        priority: ProblemPriority.MEDIUM,
+        category: ProblemCategory.TRACKS,
+    },
+    trackConnectionKink: {
+        title: 'Kink at a track connection',
+        priority: ProblemPriority.MEDIUM,
+        category: ProblemCategory.TRACKS,
+    },
     signalWithoutName: {
         title: 'Signal without a name',
         priority: ProblemPriority.MEDIUM,
@@ -70,6 +85,21 @@ const DefinedProblems = {
         title: 'EndMiscGroup without a MiscGroup',
         priority: ProblemPriority.MEDIUM,
         category: ProblemCategory.SCENERY_FILE,
+    },
+    trackEndsNotConnected: {
+        title: 'Touching track ends not connected',
+        priority: ProblemPriority.LOW,
+        category: ProblemCategory.TRACKS,
+    },
+    trackConnectionSlopeJump: {
+        title: 'Slope jump at a track connection',
+        priority: ProblemPriority.LOW,
+        category: ProblemCategory.TRACKS,
+    },
+    trackConnectionCantJump: {
+        title: 'Cant jump at a track connection',
+        priority: ProblemPriority.LOW,
+        category: ProblemCategory.TRACKS,
     },
     zeroLengthTrack: {
         title: 'Zero-length track',

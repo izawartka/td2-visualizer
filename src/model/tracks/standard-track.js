@@ -73,7 +73,7 @@ export default class StandardTrack extends Track  {
             parseFloat(values[10]), // r
             connections,
             values[13], // id_station
-            ...Track.slopesFromText(values[14]), // start_slope, end_slope
+            ...Track.numberPairFromText(values[14]), // start_slope, end_slope
             values[17], // id_isolation
             values[19], // prefab_name
             parseFloat(values[20]) || 0, // maxspeed
@@ -81,6 +81,7 @@ export default class StandardTrack extends Track  {
             TrackSource.STANDARD,
             true, // elevationFromSlopes
         );
+        [track.start_cant, track.end_cant] = Track.numberPairFromText(values[15]);
 
         return track;
     }
