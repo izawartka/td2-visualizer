@@ -70,8 +70,13 @@
 
 .distance-meter-button button,
 .scenery-info-button button,
-.export-view-button button {
+.export-view-button button,
+.problems-button button {
     width: 100%;
+}
+
+.problems-button .problems-count {
+    color: var(--problems-count-color);
 }
 
 .info-footer {

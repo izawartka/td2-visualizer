@@ -7,6 +7,7 @@ import InfoFooter from './InfoFooter';
 import LayerOptionsMenu from './LayerOptionsMenu';
 import SideMenuContext from '../../contexts/SideMenuContext';
 import ExportViewButton from './ExportViewButton';
+import ProblemsButton from './ProblemsButton';
 
 export default function SideMenu() {
     const { sideMenuOpen } = useContext(SideMenuContext);
@@ -19,6 +20,7 @@ export default function SideMenu() {
                 <SceneryInfoButton />
                 <DistanceMeterButton />
                 <ExportViewButton />
+                <ProblemsButton />
                 <LayersMenu />
                 <LayerOptionsMenu />
                 <InfoFooter />

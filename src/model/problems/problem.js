@@ -21,6 +21,10 @@ export default class Problem {
         });
     }
 
+    hasDetails() {
+        return !!this.location || Object.keys(this.details).length > 0;
+    }
+
     static _withoutEmptyValues(details) {
         return Object.fromEntries(
             Object.entries(details).filter(([, value]) => value !== null && value !== undefined && String(value).trim() !== '')

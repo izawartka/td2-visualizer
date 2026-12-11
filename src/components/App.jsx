@@ -5,10 +5,12 @@ import { SceneryContextProvider } from '../contexts/SceneryContext';
 import { GradientsContextProvider } from '../contexts/GradientsContext';
 import { DistanceMeterContextProvider } from '../contexts/DistanceMeterContext';
 import { SideMenuContextProvider } from '../contexts/SideMenuContext';
+import { ProblemsPanelContextProvider } from '../contexts/ProblemsPanelContext';
 import Map from './map/Map';
 import Toolbar from './toolbar/Toolbar';
 import SideMenu from './sidemenu/SideMenu';
 import LocList from './loclist/LocList';
+import ProblemsPanel from './problems-panel/ProblemsPanel';
 import DialogManager from './dialog/DialogManager';
 import './Themes.css';
 import './App.css';
@@ -22,7 +24,9 @@ function App() {
                         <GradientsContextProvider>
                             <DistanceMeterContextProvider>
                                 <SideMenuContextProvider>
-                                    <AppContent />
+                                    <ProblemsPanelContextProvider>
+                                        <AppContent />
+                                    </ProblemsPanelContextProvider>
                                 </SideMenuContextProvider>
                             </DistanceMeterContextProvider>
                         </GradientsContextProvider>
@@ -40,6 +44,7 @@ function AppContent() {
         <div className="App">
             <Toolbar />
             <div className='side-menu-split'>
+                <ProblemsPanel />
                 <Map />
                 <SideMenu />
             </div>

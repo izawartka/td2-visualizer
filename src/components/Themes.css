@@ -26,6 +26,10 @@
     --parser-log-background-color: #0004;
     --parser-log-warn-color: #aa4;
     --parser-log-error-color: #f44;
+    --problems-count-color: #f44;
+    --problem-priority-high-color: #f44;
+    --problem-priority-medium-color: #aa4;
+    --problem-priority-low-color: #88f;
 }
 
 .light-mode {
@@ -56,4 +60,6 @@
     --parser-log-background-color: #0001;
     --parser-log-warn-color: #774;
     --parser-log-error-color: #f44;
+    --problem-priority-medium-color: #774;
+    --problem-priority-low-color: #448;
 }

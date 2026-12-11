@@ -3,6 +3,7 @@ import { readEnvBool, readEnvString} from './envHelper';
 const Constants = {
     buildVersion: readEnvString('VITE_APP_VERSION') ?? 'unknown',
     showBackMaseuko: readEnvBool('VITE_DO_SHOW_BACK_MASEUKO') ?? false,
+    smallScreenWidthThreshold: 1000,
     map: {
         zoomSensitivity: 0.002,
         zoomMin: 0.03,
@@ -20,6 +21,7 @@ const Constants = {
         routeTextMaxZoom: 3,
         trackEndMarkerWidth: 3.0,
         trackEndMarkerLength: 1.0,
+        problemLocationZoom: 15,
     },
     parser: {
         logSceneryAfterFinished: readEnvBool('VITE_DO_LOG_SCENERY') ?? false,

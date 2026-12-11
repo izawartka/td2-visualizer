@@ -1,0 +1,160 @@
+.problems-panel-wrapper {
+    position: relative;
+    width: 0;
+}
+
+.problems-panel {
+    position: absolute;
+    top: 1em;
+    left: 1em;
+    z-index: 40;
+    box-sizing: border-box;
+    width: 35em;
+    max-width: calc(100vw - 2em);
+    max-height: calc(100% - 2em - var(--loclist-height, 0px));
+    padding: 1em;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    background-color: var(--background-color);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.problems-panel.collapsed {
+    gap: 0;
+}
+
+.problems-panel.collapsed .problems-list,
+.problems-panel.collapsed .problems-list-empty {
+    height: 0;
+    visibility: hidden;
+}
+
+.problems-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.problems-panel-header h3 {
+    margin: 0;
+}
+
+.problems-panel-header-buttons {
+    display: flex;
+    gap: 0.5em;
+}
+
+.problems-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    overflow-y: auto;
+    padding-right: 0.5em;
+}
+
+.problems-list-empty {
+    color: var(--text-color-disabled);
+}
+
+.problems-priority-group h4 {
+    margin: 0;
+}
+
+.problems-priority-group.high h4 {
+    color: var(--problem-priority-high-color);
+}
+
+.problems-priority-group.medium h4 {
+    color: var(--problem-priority-medium-color);
+}
+
+.problems-priority-group.low h4 {
+    color: var(--problem-priority-low-color);
+}
+
+.problems-category-group {
+    margin-left: 1em;
+}
+
+.problems-category-group h5 {
+    margin: 0.75em 0 0.25em;
+    font-size: inherit;
+    color: var(--text-color-disabled);
+}
+
+.problems-category-group ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+
+.problem-item-header {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.25em 0.5em;
+    background: transparent;
+    border-radius: 4px;
+    text-align: left;
+}
+
+button.problem-item-header:hover {
+    background: var(--half-layer-color);
+}
+
+.problem-item-title::before {
+    content: '▸';
+    margin-right: 0.5em;
+}
+
+.problem-item:not(.expandable) .problem-item-title::before {
+    visibility: hidden;
+}
+
+.problem-item.expanded .problem-item-title::before {
+    content: '▾';
+}
+
+.problem-item-line {
+    color: var(--text-color-disabled);
+}
+
+.problem-details-table {
+    margin: 0.25em 0 0.5em 1.75em;
+    border-spacing: 0 2px;
+}
+
+.problem-details-table td.label {
+    font-weight: bold;
+    color: var(--text-color-disabled);
+    vertical-align: baseline;
+    padding-right: 1em;
+    white-space: nowrap;
+}
+
+.problem-details-table td.value {
+    overflow-wrap: anywhere;
+}
+
+button.problem-location-button {
+    display: inline-flex;
+    vertical-align: middle;
+    margin-left: 0.5em;
+    padding: 0;
+    background: transparent;
+    color: var(--icon-color);
+}
+
+button.problem-location-button:hover {
+    background: transparent;
+    color: var(--icon-color-active);
+}
+
+.problem-location-button svg {
+    width: 1.25em;
+    height: 1.25em;
+}

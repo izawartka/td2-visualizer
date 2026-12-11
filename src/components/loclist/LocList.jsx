@@ -1,10 +1,13 @@
-import { useContext, useMemo } from 'react';
+import { useContext, useMemo, useRef } from 'react';
 import './LocList.css';
 import SceneryContext from '../../contexts/SceneryContext';
 import ClickableLocation from './ClickableLocation';
+import { useElementHeightCssVariable } from '../../hooks/useElementHeightCssVariable';
 
 export default function LocList(props) {
     const { scenery } = useContext(SceneryContext);
+    const locListRef = useRef(null);
+    useElementHeightCssVariable(locListRef, '--loclist-height');
 
     const signalBoxes = useMemo(() => {
         if (!scenery?.signalBoxes) return null;
@@ -31,7 +34,7 @@ export default function LocList(props) {
     }, [scenery?.spawnPoints]);
 
     return (
-        <div className="loclist">
+        <div className="loclist" ref={locListRef}>
             <div className="loclist-section">
                 { signalBoxes }
             </div>
