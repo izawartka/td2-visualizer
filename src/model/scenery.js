@@ -15,6 +15,7 @@ export default class Scenery
     };
     electrificationResolved = ElectrificationResolutionStatus.NOT_RESOLVED;
     flags = new SceneryFlags();
+    problems = [];
 
     getName() {
         return this.objects.special?.SceneryInfo?.name || null;
@@ -22,6 +23,10 @@ export default class Scenery
 
     getBounds () {
         return { ...this.bounds };
+    }
+
+    setProblems(problems) {
+        this.problems = problems;
     }
 
     addSignalBox(signalBox) {

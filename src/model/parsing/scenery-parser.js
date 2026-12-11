@@ -7,6 +7,7 @@ import Signal from '../track-objects/signal';
 import Route from '../route';
 import Misc from '../misc/misc';
 import SceneryParserLog from './scenery-parser-log';
+import SceneryProblems from './scenery-problems';
 import SignalBox from '../misc/signalbox';
 import Constants from '../../helpers/constants';
 import SceneryInfo from '../special-objects/scenery-info';
@@ -27,14 +28,15 @@ export default class SceneryParser {
 
     static fromText(scText) {
         SceneryParser.nextMiscId = 1;
+        SceneryProblems.clear();
         const lines = scText.split("\n").map(line => line.trim());
         const scenery = new Scenery();
 
         let currentRoute = null;
         const currentMiscGroups = [];
 
-        lines.forEach((line, index) => {
-            if(index === 0) {
+        const parseLine = (line, lineNumber) => {
+            if(lineNumber === 1) {
                 const sceneryInfo = SceneryParser._parseSceneryInfo(line);
                 if(!sceneryInfo) return;
                 
@@ -67,6 +69,11 @@ export default class SceneryParser {
                     scenery.addObject(object);
                     break;
             }
+        };
+
+        lines.forEach((line, index) => {
+            const lineNumber = index + 1;
+            SceneryProblems.withContext({ line: lineNumber }, () => parseLine(line, lineNumber));
         });
 
         scenery.applyObjects();
@@ -74,6 +81,7 @@ export default class SceneryParser {
 
         if(Constants.parser.resolveElectrification) ElectrificationResolver.resolveScenery(scenery);
         if(Constants.parser.attachSigns) attachSigns(scenery);
+        scenery.setProblems(SceneryProblems.getAll());
         if(Constants.parser.logSceneryAfterFinished) console.log(scenery);
 
         return scenery;
