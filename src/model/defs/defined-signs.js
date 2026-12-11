@@ -3,6 +3,11 @@ const DefinedSigns = {
         "name": "Slope",
         "pattern": /^sign_slope/,
     },
+    "w30": {
+        "name": "W30",
+        "icon": "w30.svg",
+        "offsetY": -1.4364
+    },
     "w31": {
         "name": "W31",
         "icon": "w31.svg",
@@ -325,6 +330,16 @@ const DefinedSigns = {
         "icon": "w9.svg",
         "offsetY": -2.528064,
         "height": 1.76
+    },
+    "latarnia_w10a": {
+        "name": "W10a",
+        "icon": "w10a.svg",
+        "offsetY": -1.4364
+    },
+    "latarnia_w10b": {
+        "name": "W10b",
+        "icon": "w10b.svg",
+        "offsetY": -1.4364
     },
     "latarnia_z1": {alias: "z1"},
     "z1": {
