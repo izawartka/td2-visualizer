@@ -359,4 +359,11 @@ const DefinedSigns = {
     }
 };
 
+export const UndefinedSign = {
+    "name": "Undefined sign",
+    "icon": "undef.svg",
+    "offsetY": -1.4364,
+    "undef": true
+};
+
 export default DefinedSigns;

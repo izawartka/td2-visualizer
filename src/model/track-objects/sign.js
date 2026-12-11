@@ -1,4 +1,4 @@
-import DefinedSigns from "../defs/defined-signs";
+import DefinedSigns, { UndefinedSign } from "../defs/defined-signs";
 import SceneryParserLog from "../parsing/scenery-parser-log";
 import TrackObject from "./track-object";
 import Vector3 from "../vector3";
@@ -79,7 +79,7 @@ export default class Sign extends TrackObject {
         
         if (!key) {
             SceneryParserLog.warn('signUndefinedPrefabName', `Sign ${name} has an undefined prefab name ${prefabName}`);
-            return null;
+            return UndefinedSign;
         }
 
         const alias = DefinedSigns[key].alias;
