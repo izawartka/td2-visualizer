@@ -1,7 +1,8 @@
 import SceneryObject from '../scenery-object';
-import SceneryParserLog from '../parsing/scenery-parser-log';
+import SceneryParserReporter from '../parsing/scenery-parser-reporter';
 import Vector3 from '../vector3';
 import Rotation from '../rotation';
+import { ProblemDetail } from '../problems/problem-enums';
 
 export default class TrackObject extends SceneryObject {
     prefab_name;
@@ -41,9 +42,19 @@ export default class TrackObject extends SceneryObject {
 
         const track = scenery.getObject('tracks', this.track_id);
         if (!track) {
-            SceneryParserLog.warn('trackObjectCannotBeApplied', `TrackObject ${this.id} cannot be applied: track ${this.track_id} not found`)
+            SceneryParserReporter.warn('trackObjectCannotBeApplied', `TrackObject ${this.id} cannot be applied: track ${this.track_id} not found`, this.getProblemContext({
+                [ProblemDetail.MISSING_TRACK]: this.track_id,
+            }));
             return;
         }
         this.track = track;
+    }
+
+    getProblemContext(details = {}) {
+        return super.getProblemContext({
+            [ProblemDetail.OBJECT]: this.id,
+            [ProblemDetail.NAME]: this.name,
+            ...details,
+        });
     }
 }

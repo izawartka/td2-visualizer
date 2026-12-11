@@ -1,6 +1,7 @@
 import Rotation from "../rotation";
 import SceneryObject from "../scenery-object";
 import Vector3 from "../vector3";
+import { ProblemDetail } from "../problems/problem-enums";
 
 export default class Misc extends SceneryObject {
     prefab_name;
@@ -35,6 +36,14 @@ export default class Misc extends SceneryObject {
         );
 
         return object;
+    }
+
+    getProblemContext(details = {}) {
+        return super.getProblemContext({
+            [ProblemDetail.NAME]: this.name,
+            [ProblemDetail.PREFAB]: this.prefab_name,
+            ...details,
+        });
     }
 
     static applyGroupTransforms(localPos, localRot, miscGroups) {

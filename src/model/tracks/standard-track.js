@@ -95,7 +95,7 @@ export default class StandardTrack extends Track  {
         super.applyObject(scenery);
     }
 
-    static createRouteTrack(id, start, rot, len, r, connections, electrified, route) {
+    static createRouteTrack(id, start, rot, len, r, connections, electrified, route, sourceLine) {
         const track = new StandardTrack(
             id, start, rot, len, r,
             connections,
@@ -111,6 +111,7 @@ export default class StandardTrack extends Track  {
         );
         track.electrificationStatus = electrified ? ElectrificationStatus.ELECTRIFIED : ElectrificationStatus.NON_ELECTRIFIED;
         track.route = route;
+        track.sourceLine = sourceLine;
         return track;
     }
 
@@ -129,6 +130,7 @@ export default class StandardTrack extends Track  {
             elevationFromSlopes,
         );
         track.switch = switchObj;
+        track.sourceLine = switchObj.sourceLine;
         return track;
     }
 }

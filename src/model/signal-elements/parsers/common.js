@@ -1,5 +1,6 @@
 import DefinedSignalSigns from '../../defs/defined-signal-signs';
-import SceneryParserLog from '../../parsing/scenery-parser-log';
+import SceneryParserReporter from '../../parsing/scenery-parser-reporter';
+import { ProblemDetail } from '../../problems/problem-enums';
 import SignalElementsEnums from '../enums';
 
 export default class SignalElementsParserCommon {
@@ -109,7 +110,9 @@ export default class SignalElementsParserCommon {
             const key = Object.entries(DefinedSignalSigns).find(([_, value]) => value.regex.test(entry))?.[0];
 
             if(!key) {
-                SceneryParserLog.warn('signalElemsUnknownSign', `Unknown signal sign: ${entry}`);
+                SceneryParserReporter.warn('signalElemsUnknownSign', `Unknown signal sign: ${entry}`, {
+                    details: { [ProblemDetail.SIGN]: entry },
+                });
                 continue;
             }
             
@@ -120,7 +123,9 @@ export default class SignalElementsParserCommon {
 
             const match = def.textRegex.exec(entry);
             if(!match) {
-                SceneryParserLog.warn('signalElemsUnknownSignText', `Signal sign ${entry} does not match text regex for ${key}`);
+                SceneryParserReporter.warn('signalElemsUnknownSignText', `Signal sign ${entry} does not match text regex for ${key}`, {
+                    details: { [ProblemDetail.SIGN]: entry },
+                });
                 continue;
             }
 

@@ -1,5 +1,5 @@
 import Misc from "./misc.js";
-import SceneryParserLog from "../parsing/scenery-parser-log.js";
+import SceneryParserReporter from "../parsing/scenery-parser-reporter.js";
 import Vector3 from "../vector3.js";
 import Rotation from "../rotation.js";
 import DefinedPlatforms from "../defs/defined-platforms.js";
@@ -11,7 +11,10 @@ export default class Platform extends Misc {
     constructor(id, misc_id, prefab_name, pos, rot, yawData, name) {
         super(id, misc_id, prefab_name, pos, rot, yawData, name);
 
-        this.def = Platform.getDef(name, prefab_name);
+        this.def = Platform.getDef(prefab_name);
+        if (!this.def) {
+            SceneryParserReporter.warn('platformUndefinedPrefabName', `Platform ${name} has an undefined prefab name ${prefab_name}`, this.getProblemContext());
+        }
     }
 
     static isPlatform(prefabName) {
@@ -36,14 +39,11 @@ export default class Platform extends Misc {
         return object;
     }
 
-    static getDef(name, prefabName) {
-        let def = DefinedPlatforms[prefabName];
-        if (!def) {
-            SceneryParserLog.warn('platformUndefinedPrefabName', `Platform ${name} has an undefined prefab name ${prefabName}`);
-            return null;
-        }
+    static getDef(prefabName) {
+        const def = DefinedPlatforms[prefabName];
+        if (!def) return null;
 
-        if(def.alias) return Platform.getDef(name, def.alias);
+        if(def.alias) return Platform.getDef(def.alias);
         return def;
     }
 }

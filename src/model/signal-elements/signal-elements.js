@@ -1,4 +1,5 @@
-import SceneryParserLog from "../parsing/scenery-parser-log";
+import SceneryParserReporter from "../parsing/scenery-parser-reporter";
+import { ProblemDetail } from "../problems/problem-enums";
 import SignalElementsEnums from "./enums";
 import SignalElementsParsersList from "./parsers-list";
 
@@ -58,11 +59,18 @@ export default class SignalElements {
                 }
             }
 
-            SceneryParserLog.warn('signalElemsRecognizedUnknownPrefab', `Signal ${id} recognized as ${parser.name} but has unknown prefab name: ${prefabName}`);
+            SceneryParserReporter.warn('signalElemsRecognizedUnknownPrefab', `Signal ${id} recognized as ${parser.name} but has unknown prefab name: ${prefabName}`, {
+                details: {
+                    [ProblemDetail.PREFAB]: prefabName,
+                    [ProblemDetail.RECOGNIZED_AS]: parser.name,
+                },
+            });
             return null;
         }
 
-        SceneryParserLog.warn('signalElemsUnknownPrefab', `Signal ${id} has unknown prefab name: ${prefabName}`);
+        SceneryParserReporter.warn('signalElemsUnknownPrefab', `Signal ${id} has unknown prefab name: ${prefabName}`, {
+            details: { [ProblemDetail.PREFAB]: prefabName },
+        });
         return null;
     }
 }

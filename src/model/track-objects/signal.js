@@ -1,4 +1,5 @@
-import SceneryParserLog from "../parsing/scenery-parser-log";
+import SceneryParserReporter from "../parsing/scenery-parser-reporter";
+import SceneryProblems from "../parsing/scenery-problems";
 import SpawnInfo from "../spawn-info";
 import TrackObject from "./track-object";
 import Vector3 from "../vector3";
@@ -11,21 +12,19 @@ export default class Signal extends TrackObject {
     signal_name;
     signal_elements;
     type = "Signal";
-    applied = false;
     attached_signs = [];
 
-    constructor(id, prefab_name, pos, rot, track_id, name, is_spawn, spawn_info, signal_name, signal_elements) {
+    constructor(id, prefab_name, pos, rot, track_id, name, is_spawn, spawn_info, signal_name) {
         super(id, prefab_name, pos, rot, track_id, name);
 
         Object.assign(this, {
             is_spawn,
             spawn_info: is_spawn ? spawn_info : null,
             signal_name,
-            signal_elements
         });
 
         if (this.is_spawn && !this.spawn_info) {
-            SceneryParserLog.warn('spawnWithoutSpawnInfo', `Signal ${this.id} is marked as spawn but has no spawn info`);
+            SceneryParserReporter.warn('spawnWithoutSpawnInfo', `Signal ${this.id} is marked as spawn but has no spawn info`, this.getProblemContext());
         }
     }
 
@@ -87,7 +86,10 @@ export default class Signal extends TrackObject {
             values[12] === "Spawn Signal", // is_spawn
             SpawnInfo.fromText(values[15]), // spawn_info
             values[29],
-            SignalElements.fromPrefabText(values[1], values[2]) // signal_elements
+        );
+        signal.signal_elements = SceneryProblems.withContext(
+            signal.getProblemContext(),
+            () => SignalElements.fromPrefabText(values[1], values[2]),
         );
 
         return signal;
@@ -95,7 +97,7 @@ export default class Signal extends TrackObject {
 
     applyObject(scenery) {
         if(this.applied) return; // already applied
-        this.applied = true;
+        super.applyObject(scenery);
 
         if (this.is_spawn) {
             scenery.addSpawnPoint(this);

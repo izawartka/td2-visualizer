@@ -6,7 +6,7 @@ import TrackObject from '../track-objects/track-object';
 import Signal from '../track-objects/signal';
 import Route from '../route';
 import Misc from '../misc/misc';
-import SceneryParserLog from './scenery-parser-log';
+import SceneryParserReporter from './scenery-parser-reporter';
 import SceneryProblems from './scenery-problems';
 import SignalBox from '../misc/signalbox';
 import Constants from '../../helpers/constants';
@@ -22,6 +22,8 @@ import Platform from '../misc/platform';
 import { attachSigns } from './attach-signs';
 import {connectTracks} from "./connect-tracks";
 import MiscGroup from '../misc-group';
+import Vector3 from '../vector3';
+import { ProblemDetail } from '../problems/problem-enums';
 
 export default class SceneryParser {
     static nextMiscId = 1;
@@ -39,7 +41,8 @@ export default class SceneryParser {
             if(lineNumber === 1) {
                 const sceneryInfo = SceneryParser._parseSceneryInfo(line);
                 if(!sceneryInfo) return;
-                
+
+                sceneryInfo.sourceLine = lineNumber;
                 scenery.addObject(sceneryInfo);
                 scenery.flags.setFromSceneryInfo(sceneryInfo);
                 return;
@@ -48,7 +51,7 @@ export default class SceneryParser {
             if(!line?.length) return;
 
             if (currentRoute !== null) {
-                const isRouteEnd = SceneryParser._parseRouteLine(line, currentRoute);
+                const isRouteEnd = SceneryParser._parseRouteLine(line, currentRoute, lineNumber);
                 
                 if (isRouteEnd) {
                     scenery.addObject(currentRoute);
@@ -60,6 +63,8 @@ export default class SceneryParser {
 
             const object = SceneryParser._parseObject(line, currentMiscGroups, scenery.flags);
             if(!object) return; // skip null objects
+
+            object.sourceLine = lineNumber;
 
             switch(object.type) {
                 case 'Route':
@@ -95,7 +100,9 @@ export default class SceneryParser {
         const type = text.split(";", 2)[0];
 
         if (type === 'EndRoute' || type.indexOf("Forest") !== -1 || type.indexOf("Empty") !== -1) {
-            SceneryParserLog.warn('unknownObjectType', `Unexpected entry of type ${type} without a preceding Route object`);
+            SceneryParserReporter.warn('unknownObjectType', `Unexpected entry of type ${type} without a preceding Route object`, {
+                details: { [ProblemDetail.ENTRY_TYPE]: type },
+            });
             return null;
         }
 
@@ -121,7 +128,7 @@ export default class SceneryParser {
                 return null;
             case 'EndMiscGroup':
                 if(!currentMiscGroups.shift()) {
-                    SceneryParserLog.warn('endMiscGroupWithoutStart', 'Unexpected EndMiscGroup found without a preceding MiscGroup');
+                    SceneryParserReporter.warn('endMiscGroupWithoutStart', 'Unexpected EndMiscGroup found without a preceding MiscGroup');
                 }
 
                 return null;
@@ -139,20 +146,29 @@ export default class SceneryParser {
             case '':
                 return null;
             default:
-                SceneryParserLog.warn('unknownObjectType', `Unknown object type: ${type}`);
+                SceneryParserReporter.warn('unknownObjectType', `Unknown object type: ${type}`, {
+                    details: { [ProblemDetail.ENTRY_TYPE]: type },
+                });
                 return null;
         }
     }
 
     static _parseTrack(text, sceneryFlags) {
-        const trackType = text.split(';', 4)[2];
+        const values = text.split(';');
+        const trackType = values[2];
         switch(trackType) {
             case 'Track':
                 return StandardTrack.fromText(text, sceneryFlags);
             case 'BTrack':
                 return BezierTrack.fromText(text);
             default:
-                SceneryParserLog.warn('unknownTrackType', `Unknown track type: ${trackType}`);
+                SceneryParserReporter.warn('unknownTrackType', `Unknown track type: ${trackType}`, {
+                    location: Vector3.fromValuesArray(values, 3),
+                    details: {
+                        [ProblemDetail.TRACK]: values[1],
+                        [ProblemDetail.ENTRY_TYPE]: trackType,
+                    },
+                });
                 return null;
         }
     }
@@ -189,11 +205,11 @@ export default class SceneryParser {
     }
 
     // Returns true if EndRoute was found, false otherwise
-    static _parseRouteLine(text, route) {
+    static _parseRouteLine(text, route, lineNumber) {
         if (text === 'EndRoute') return true;
         const fields = text.split(';');
         if (fields.length < 4) {
-            SceneryParserLog.warn('routeInvalidSegment', `Invalid route segment: "${text}", not enough fields`);
+            SceneryParserReporter.warn('routeInvalidSegment', `Invalid route segment: "${text}", not enough fields`, route.getSegmentProblemContext());
             return;
         }
         const trackIds = fields[3]
@@ -204,13 +220,16 @@ export default class SceneryParser {
                 return id;
             });
         if (trackIds.some(id => id === null || isNaN(id))) {
-            SceneryParserLog.warn('routeInvalidSegment', `Invalid route segment track IDs: ${fields[3]}`);
+            SceneryParserReporter.warn('routeInvalidSegment', `Invalid route segment track IDs: ${fields[3]}`, route.getSegmentProblemContext({
+                [ProblemDetail.TRACK_IDS]: fields[3],
+            }));
             return;
         }
         route.addSegment(
             parseInt(fields[1]), // length
             parseInt(fields[2]), // radius
             trackIds,
+            lineNumber,
         );
         return false;
     }

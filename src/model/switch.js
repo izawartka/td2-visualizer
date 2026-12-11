@@ -1,5 +1,5 @@
 import SceneryObject from "./scenery-object.js";
-import SceneryParserLog from "./parsing/scenery-parser-log.js";
+import SceneryParserReporter from "./parsing/scenery-parser-reporter.js";
 import Vector3 from "./vector3.js";
 import Rotation from "./rotation.js";
 import {DefinedSwitches, SwitchTrackConnectionType} from "./defs/defined-switches.js";
@@ -8,6 +8,7 @@ import TrackConnection, {TrackConnectionEnd} from "./track-connection";
 import CurveHelper from "../helpers/curveHelper";
 import AngleHelper from "../helpers/angleHelper";
 import StandardTrack from "./tracks/standard-track";
+import { ProblemDetail } from "./problems/problem-enums.js";
 
 export default class Switch extends SceneryObject {
     model;
@@ -85,7 +86,7 @@ export default class Switch extends SceneryObject {
         this.applied = true;
 
         if(!this.bare_model) {
-            SceneryParserLog.warn('switchNoModel', `Switch ${this.id} has no model defined, apply`);
+            SceneryParserReporter.warn('switchNoModel', `Switch ${this.id} has no model defined, apply`, this.getProblemContext());
             return;
         }
 
@@ -93,7 +94,7 @@ export default class Switch extends SceneryObject {
         const def = definitions[this.bare_model] || null;
 
         if (!def) {
-            SceneryParserLog.warn('switchUndefinedModel', `Switch ${this.id} has an undefined model "${this.bare_model}"`);
+            SceneryParserReporter.warn('switchUndefinedModel', `Switch ${this.id} has an undefined model "${this.bare_model}"`, this.getProblemContext());
             return;
         }
 
@@ -102,20 +103,24 @@ export default class Switch extends SceneryObject {
 
     _applySwitchFromDef(scenery, def) {
         const trackIds = this._getTrackIds();
-        if (!trackIds) return;
+        if (!trackIds || !this._hasEnoughTrackIds(def, trackIds)) return;
 
-        const tracks = Object.values(def.tracks).map((track) => {
+        this.tracks = Object.values(def.tracks).map((track) => {
             return this._createSwitchTrackFromDef(scenery, def, track, trackIds);
         });
-
-        if (tracks.some(track => !track)) return;
-
-        this.tracks = tracks;
         this.def = def;
 
         const rotRad = AngleHelper.vectorDegToRad(this.rot);
         this.isolation_id_pos = this.pos.add(def.isolationLabelPos.rotate(rotRad));
         super.applyObject(scenery);
+    }
+
+    getProblemContext(details = {}) {
+        return super.getProblemContext({
+            [ProblemDetail.SWITCH]: this.id_switch,
+            [ProblemDetail.MODEL]: this.bare_model,
+            ...details,
+        });
     }
 
     _getTrackIds() {
@@ -126,9 +131,23 @@ export default class Switch extends SceneryObject {
                 (value) => value.split(":").map((part) => part.trim()),
             );
         if (ids.some((part) => part.length !== 3)) {
-            SceneryParserLog.warn('switchInvalidDataFormat', `Switch ${this.id} has invalid data: ${this.data}`);
+            SceneryParserReporter.warn('switchInvalidDataFormat', `Switch ${this.id} has invalid data: ${this.data}`, this.getProblemContext({
+                [ProblemDetail.DATA]: this.data,
+            }));
         }
         return ids;
+    }
+
+    _hasEnoughTrackIds(def, trackIds) {
+        const expectedCount = Math.max(...Object.values(def.tracks).map((trackDef) => trackDef.dataIndex)) + 1;
+        if (trackIds.length >= expectedCount) return true;
+
+        SceneryParserReporter.warn(
+            'switchMissingTrackId',
+            `Switch ${this.id} with model ${this.bare_model} has ${trackIds.length} track IDs, expected ${expectedCount}`,
+            this.getProblemContext({ [ProblemDetail.EXPECTED_TRACK_COUNT]: expectedCount }),
+        );
+        return false;
     }
 
     _createTrackConnections(switchDef, trackDef, ids) {
@@ -139,16 +158,10 @@ export default class Switch extends SceneryObject {
             if (connection.type === SwitchTrackConnectionType.INTERNAL) {
                 const otherTrackDef = switchDef.tracks[connection.internalId];
                 if (!otherTrackDef) {
-                    SceneryParserLog.warn(
+                    SceneryParserReporter.warn(
                         'switchMissingTrackId',
                         `Switch ${this.id} with model ${this.bare_model} does not have the internal track ${connection.internalId}`,
-                    );
-                    return;
-                }
-                if (otherTrackDef.dataIndex >= ids.length) {
-                    SceneryParserLog.warn(
-                        'switchMissingTrackId',
-                        `Switch ${this.id} with model ${this.bare_model} is missing an id for the track at index ${otherTrackDef.dataIndex}`,
+                        this.getProblemContext({ [ProblemDetail.TRACK_INDEX]: connection.internalId }),
                     );
                     return;
                 }
@@ -176,13 +189,6 @@ export default class Switch extends SceneryObject {
     }
 
     _createSwitchTrackFromDef(scenery, switchDef, trackDef, ids) {
-        if (trackDef.dataIndex >= ids.length) {
-            SceneryParserLog.warn(
-                'switchMissingTrackId',
-                `Switch ${this.id} with model ${this.bare_model} is missing an id for the track at index ${trackDef.dataIndex}`,
-            );
-            return null;
-        }
         const trackId = ids[trackDef.dataIndex][0];
         const connections = this._createTrackConnections(switchDef, trackDef, ids);
         const { startPos, rotationQuat, rotationDeg } = CurveHelper.transformStart(

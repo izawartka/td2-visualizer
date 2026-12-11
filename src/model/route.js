@@ -1,11 +1,12 @@
 import SceneryObject from "./scenery-object";
 import Vector3 from "./vector3";
 import Rotation from "./rotation";
-import SceneryParserLog from "./parsing/scenery-parser-log";
+import SceneryParserReporter from "./parsing/scenery-parser-reporter";
 import TrackConnection, {TrackConnectionEnd} from "./track-connection";
 import CurveHelper from "../helpers/curveHelper";
 import StandardTrack from "./tracks/standard-track";
 import AngleHelper from "../helpers/angleHelper";
+import { ProblemDetail } from "./problems/problem-enums";
 
 export default class Route extends SceneryObject {
     track_count;
@@ -51,9 +52,12 @@ export default class Route extends SceneryObject {
         );
     }
 
-    addSegment(length, radius, trackIds) {
+    addSegment(length, radius, trackIds, sourceLine) {
         if (trackIds.length !== this.track_count) {
-            SceneryParserLog.warn('routeInvalidSegment', `Route segment has invalid track count: expected ${this.track_count}, got ${trackIds.length}`);
+            SceneryParserReporter.warn('routeInvalidSegment', `Route segment has invalid track count: expected ${this.track_count}, got ${trackIds.length}`, this.getSegmentProblemContext({
+                [ProblemDetail.TRACK_IDS]: trackIds.join(', '),
+                [ProblemDetail.EXPECTED_TRACK_COUNT]: this.track_count,
+            }));
             return;
         }
         const rotDeg = new Vector3(0, AngleHelper.radToDeg(this.end_angle_rad), 0);
@@ -78,6 +82,7 @@ export default class Route extends SceneryObject {
                 [], // connections
                 this.electrified,
                 this, // route
+                sourceLine,
             );
         });
 
@@ -115,6 +120,16 @@ export default class Route extends SceneryObject {
                 scenery.addObject(track);
             });
         });
+    }
+
+    getSegmentProblemContext(details = {}) {
+        return {
+            location: this.end_center,
+            details: {
+                [ProblemDetail.ROUTE]: this.route_name,
+                ...details,
+            },
+        };
     }
 
     getRenderBounds() {

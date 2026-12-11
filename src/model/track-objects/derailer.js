@@ -1,7 +1,8 @@
 import TrackObject from './track-object';
 import Vector3 from '../vector3';
 import Rotation from '../rotation';
-import SceneryParserLog from "../parsing/scenery-parser-log";
+import SceneryParserReporter from "../parsing/scenery-parser-reporter";
+import { ProblemDetail } from '../problems/problem-enums';
 
 export default class Derailer extends TrackObject {
     type = "Derailer";
@@ -9,7 +10,14 @@ export default class Derailer extends TrackObject {
 
     constructor(id, prefab_name, pos, rot, track_id, name) {
         super(id, prefab_name, pos, rot, track_id, name);
-        this.is_left = Derailer._isLeft(prefab_name);
+
+        const side = Derailer._parseSide(prefab_name);
+        if (side === null) {
+            SceneryParserReporter.warn('derailerUnknownDirection', `Failed to determine the direction of derailer: ${prefab_name}`, this.getProblemContext({
+                [ProblemDetail.PREFAB]: prefab_name,
+            }));
+        }
+        this.is_left = side === 'l';
     }
 
     getPrintableDerailerName() {
@@ -22,14 +30,9 @@ export default class Derailer extends TrackObject {
         return regex.test(prefabName);
     }
 
-    static _isLeft(prefabName) {
+    static _parseSide(prefabName) {
         const regex = /^wykolejnica(?!_(?:latarnia|belka)).*_([lr])(?:[_,].+)?$/;
-        const match = regex.exec(prefabName);
-        if (match === null) {
-            SceneryParserLog.warn('derailerUnknownDirection', `Failed to determine the direction of derailer: ${prefabName}`);
-            return false;
-        }
-        return match[1] === 'l';
+        return regex.exec(prefabName)?.[1] ?? null;
     }
 
     static fromText(text, sceneryFlags) {

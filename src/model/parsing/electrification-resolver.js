@@ -1,5 +1,7 @@
 import Constants from "../../helpers/constants";
 import SceneryParserLog from "./scenery-parser-log";
+import SceneryParserReporter from "./scenery-parser-reporter";
+import { ProblemDetail } from "../problems/problem-enums";
 import {ElectrificationStatus, ElectrificationResolutionStatus} from "../electrification-status";
 
 export default class ElectrificationResolver {
@@ -27,7 +29,9 @@ export default class ElectrificationResolver {
             this._runResolution();
         } catch (error) {
             scenery.electrificationResolved = ElectrificationResolutionStatus.RESOLVING_ERROR;
-            SceneryParserLog.warn('electrificationResolverError', `Error resolving electrification: ${error.message}`);
+            SceneryParserReporter.warn('electrificationResolverError', `Error resolving electrification: ${error.message}`, {
+                details: { [ProblemDetail.ERROR]: error.message },
+            });
             console.warn(error);
             return;
         }
@@ -56,6 +60,11 @@ export default class ElectrificationResolver {
         SceneryParserLog.warn(type, message);
     }
 
+    static _passProblem(type, message, problemContext) {
+        this.hasWarnings = true;
+        SceneryParserReporter.warn(type, message, problemContext);
+    }
+
     static _findTracksAdjacentToRoutes(scenery) {
         return Object.values(scenery.objects.routes || {}).flatMap(route => {
             return route.segments[0]?.tracks.flatMap((routeTrack) => {
@@ -74,9 +83,10 @@ export default class ElectrificationResolver {
             if(trackObject.type !== 'NEVP') return;
 
             if(!trackObject.track) {
-                this._passWarn(
+                this._passProblem(
                     'electrificationNevpNotApplied',
-                    `NEVP object ${trackObject.name} (${trackObject.id}) at track ${trackObject.track_id} has not been applied. Electrification resolution may fail`
+                    `NEVP object ${trackObject.name} (${trackObject.id}) at track ${trackObject.track_id} has not been applied. Electrification resolution may fail`,
+                    trackObject.getProblemContext({ [ProblemDetail.MISSING_TRACK]: trackObject.track_id }),
                 );
                 return;
             }
@@ -143,9 +153,10 @@ export default class ElectrificationResolver {
             if(!fse) return;
         } else if ((tse && fsne) || (tsne && fse)) {
             track.electrificationStatus = ElectrificationStatus.CONFLICT;
-            this._passWarn(
+            this._passProblem(
                 'electrificationConflict',
-                `Track ${track.id} has conflicting electrification status (${skipTrackId}=>${status})`
+                `Track ${track.id} has conflicting electrification status (${skipTrackId}=>${status})`,
+                track.getProblemContext({ [ProblemDetail.CONNECTED_TRACK]: skipTrackId }),
             );
             return;
         }

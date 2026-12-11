@@ -2,10 +2,11 @@ export default class SceneryObject {
     id;
     pos;
     rot;
+    sourceLine = null;
 
     constructor(id, pos, rot) {
         Object.assign(this, {
-            id, 
+            id,
             pos,
             rot
         });
@@ -16,10 +17,18 @@ export default class SceneryObject {
     }
 
     applyObject(scenery) {
-        
+
     }
 
     getRenderBounds() {
         return [this.pos];
+    }
+
+    getProblemContext(details = {}) {
+        return {
+            line: this.sourceLine,
+            location: this.pos,
+            details,
+        };
     }
 }

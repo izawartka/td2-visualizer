@@ -1,5 +1,7 @@
 import SpecialObject from "./special-object";
 import SceneryParserLog from '../parsing/scenery-parser-log';
+import SceneryParserReporter from '../parsing/scenery-parser-reporter';
+import { ProblemDetail } from '../problems/problem-enums';
 import Constants from '../../helpers/constants';
 
 export default class SceneryInfo extends SpecialObject {
@@ -37,7 +39,13 @@ export default class SceneryInfo extends SpecialObject {
 
         const infoVersion = parseInt(values[0].split("v")[1]);
         if(!infoVersion || infoVersion < Constants.parser.sceneryInfoVersionMin || infoVersion > Constants.parser.sceneryInfoVersionMax) {
-            SceneryParserLog.warn('invalidSceneryInfoVersion', `Unsupported scenery info version: ${infoVersion}. Expected: ${Constants.parser.sceneryInfoVersionMin}-${Constants.parser.sceneryInfoVersionMax}`);
+            const supportedVersions = `${Constants.parser.sceneryInfoVersionMin}-${Constants.parser.sceneryInfoVersionMax}`;
+            SceneryParserReporter.warn('invalidSceneryInfoVersion', `Unsupported scenery info version: ${values[0]}. Expected: ${supportedVersions}`, {
+                details: {
+                    [ProblemDetail.FORMAT_VERSION]: values[0],
+                    [ProblemDetail.SUPPORTED_VERSIONS]: supportedVersions,
+                },
+            });
         }
 
         const sceneryInfo = new SceneryInfo(

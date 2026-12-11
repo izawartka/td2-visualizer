@@ -1,5 +1,5 @@
 import Misc from "./misc.js";
-import SceneryParserLog from "../parsing/scenery-parser-log.js";
+import SceneryParserReporter from "../parsing/scenery-parser-reporter.js";
 import Vector3 from "../vector3.js";
 import Rotation from "../rotation.js";
 import DefinedSignalBoxes from "../defs/defined-signalboxes.js";
@@ -13,6 +13,9 @@ export default class SignalBox extends Misc {
         super(id, misc_id, prefab_name, pos, rot, yawData, name);
 
         this.def = SignalBox.getDef(name, prefab_name);
+        if (this.def.undef) {
+            SceneryParserReporter.warn('signalBoxUndefinedPrefabName', `SignalBox ${name} has an undefined prefab name ${prefab_name}`, this.getProblemContext());
+        }
     }
 
     getPrintableSignalBoxName() {
@@ -56,8 +59,6 @@ export default class SignalBox extends Misc {
     static getDef(name, prefabName) {
         let def = DefinedSignalBoxes[prefabName];
         if (!def) {
-            SceneryParserLog.warn('signalBoxUndefinedPrefabName', `SignalBox ${name} has an undefined prefab name ${prefabName}`);
-
             def = {
                 rot: 0,
                 undef: true,

@@ -1,4 +1,4 @@
-import SceneryParserLog from "../parsing/scenery-parser-log";
+import SceneryParserReporter from "../parsing/scenery-parser-reporter";
 import SpawnInfo from "../spawn-info";
 import TrackObject from "./track-object";
 import Vector3 from "../vector3";
@@ -9,7 +9,6 @@ export default class SpawnPoint extends TrackObject {
     spawn_info;
     spawn_point_name;
     type = "SpawnPoint";
-    applied = false;
 
     constructor(id, prefab_name, pos, rot, track_id, name, is_spawn, spawn_info, spawn_point_name) {
         super(id, prefab_name, pos, rot, track_id, name);
@@ -21,7 +20,7 @@ export default class SpawnPoint extends TrackObject {
         });
 
         if (this.is_spawn && !this.spawn_info) {
-            SceneryParserLog.warn('spawnWithoutSpawnInfo', `SpawnPoint ${this.id} is marked as spawn but has no spawn info`);
+            SceneryParserReporter.warn('spawnWithoutSpawnInfo', `SpawnPoint ${this.id} is marked as spawn but has no spawn info`, this.getProblemContext());
         }
     }
 
@@ -63,7 +62,7 @@ export default class SpawnPoint extends TrackObject {
 
     applyObject(scenery) {
         if(this.applied) return; // already applied
-        this.applied = true;
+        super.applyObject(scenery);
 
         if (this.is_spawn) {
             scenery.addSpawnPoint(this);

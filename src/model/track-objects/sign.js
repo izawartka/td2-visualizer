@@ -1,8 +1,9 @@
 import DefinedSigns, { UndefinedSign } from "../defs/defined-signs";
-import SceneryParserLog from "../parsing/scenery-parser-log";
+import SceneryParserReporter from "../parsing/scenery-parser-reporter";
 import TrackObject from "./track-object";
 import Vector3 from "../vector3";
 import Rotation from "../rotation";
+import { ProblemDetail } from "../problems/problem-enums";
 
 export default class Sign extends TrackObject {
     type = "Sign";
@@ -16,7 +17,12 @@ export default class Sign extends TrackObject {
         super(id, prefab_name, pos, rot, track_id, name);
 
         this.data = data || null;
-        this.def = Sign.getDef(name, prefab_name);
+        this.def = Sign.getDef(prefab_name);
+        if (this.def.undef) {
+            SceneryParserReporter.warn('signUndefinedPrefabName', `Sign ${name} has an undefined prefab name ${prefab_name}`, this.getProblemContext({
+                [ProblemDetail.PREFAB]: prefab_name,
+            }));
+        }
         this._assignText();
     }
 
@@ -67,7 +73,7 @@ export default class Sign extends TrackObject {
         return sign;
     }
 
-    static getDef(name, prefabName) {
+    static getDef(prefabName) {
         const key = Object.entries(DefinedSigns).find(([key, value]) => {
             if (!value.pattern) {
                 const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -77,10 +83,7 @@ export default class Sign extends TrackObject {
             return value.pattern.test(prefabName);
         })?.[0] || null;
         
-        if (!key) {
-            SceneryParserLog.warn('signUndefinedPrefabName', `Sign ${name} has an undefined prefab name ${prefabName}`);
-            return UndefinedSign;
-        }
+        if (!key) return UndefinedSign;
 
         const alias = DefinedSigns[key].alias;
         if(alias) return DefinedSigns[alias];

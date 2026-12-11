@@ -1,6 +1,7 @@
 import SceneryObject from "../scenery-object";
 import { ElectrificationStatus } from "../electrification-status";
-import {TrackConnectionEnd} from "../track-connection";
+import {TrackConnectionEnd, getEndName} from "../track-connection";
+import { ProblemDetail } from "../problems/problem-enums";
 
 const zeroLengthThresholdSq = 0.001;
 
@@ -113,5 +114,27 @@ export default class Track extends SceneryObject {
 
     getRenderBounds() {
         return Object.values(this.points);
+    }
+
+    getProblemContext(details = {}) {
+        return {
+            ...super.getProblemContext({
+                [ProblemDetail.TRACK]: this.id,
+                [ProblemDetail.SWITCH]: this.switch?.id_switch,
+                [ProblemDetail.ROUTE]: this.route?.route_name,
+                ...details,
+            }),
+            location: this.points.middle,
+        };
+    }
+
+    getEndProblemContext(end, details = {}) {
+        return {
+            ...this.getProblemContext({
+                [ProblemDetail.TRACK_END]: getEndName(end),
+                ...details,
+            }),
+            location: this.getEndPos(end),
+        };
     }
 }

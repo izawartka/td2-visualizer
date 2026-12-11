@@ -49,10 +49,9 @@ const Constants = {
     warnings: {
         all: false, // enable all warnings
         trackObjectCannotBeApplied: false,
-        switchInvalidTrackConnection: true,
         unknownObjectType: true,
         unknownTrackType: true,
-        spawnWithoutSpawnInfo: true,
+        spawnWithoutSpawnInfo: false,
         switchUndefinedModel: true,
         switchInvalidDataFormat: true,
         switchNoModel: true,
