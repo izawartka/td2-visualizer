@@ -21,6 +21,7 @@ import SpawnPoint from '../track-objects/spawn-point';
 import Platform from '../misc/platform';
 import { attachSigns } from './attach-signs';
 import {connectTracks} from "./connect-tracks";
+import { checkSceneryContents } from './check-scenery-contents';
 import MiscGroup from '../misc-group';
 import Vector3 from '../vector3';
 import { ProblemDetail } from '../problems/problem-enums';
@@ -50,6 +51,11 @@ export default class SceneryParser {
 
             if(!line?.length) return;
 
+            if (currentRoute !== null && !SceneryParser._isRouteEntry(line)) {
+                SceneryParser._addUnfinishedRoute(scenery, currentRoute);
+                currentRoute = null;
+            }
+
             if (currentRoute !== null) {
                 const isRouteEnd = SceneryParser._parseRouteLine(line, currentRoute, lineNumber);
                 
@@ -61,7 +67,7 @@ export default class SceneryParser {
                 return;
             }
 
-            const object = SceneryParser._parseObject(line, currentMiscGroups, scenery.flags);
+            const object = SceneryParser._parseObject(line, lineNumber, currentMiscGroups, scenery.flags);
             if(!object) return; // skip null objects
 
             object.sourceLine = lineNumber;
@@ -81,11 +87,15 @@ export default class SceneryParser {
             SceneryProblems.withContext({ line: lineNumber }, () => parseLine(line, lineNumber));
         });
 
+        if (currentRoute !== null) SceneryParser._addUnfinishedRoute(scenery, currentRoute);
+        [...currentMiscGroups].reverse().forEach((group) => SceneryParser._reportUnfinishedMiscGroup(group));
+
         scenery.applyObjects();
         connectTracks(scenery);
 
         if(Constants.parser.resolveElectrification) ElectrificationResolver.resolveScenery(scenery);
         if(Constants.parser.attachSigns) attachSigns(scenery);
+        checkSceneryContents(scenery);
         scenery.setProblems(SceneryProblems.getAll());
         if(Constants.parser.logSceneryAfterFinished) console.log(scenery);
 
@@ -96,11 +106,29 @@ export default class SceneryParser {
         return SceneryInfo.fromText(text);
     }
 
-    static _parseObject(text, currentMiscGroups, sceneryFlags) {
-        const type = text.split(";", 2)[0];
+    static _addUnfinishedRoute(scenery, route) {
+        SceneryParserReporter.warn('routeWithoutEndRoute', `Route ${route.route_name} is not terminated with EndRoute`, route.getProblemContext());
+        scenery.addObject(route);
+    }
 
-        if (type === 'EndRoute' || type.indexOf("Forest") !== -1 || type.indexOf("Empty") !== -1) {
-            SceneryParserReporter.warn('unknownObjectType', `Unexpected entry of type ${type} without a preceding Route object`, {
+    static _reportUnfinishedMiscGroup(group) {
+        SceneryParserReporter.warn('miscGroupWithoutEnd', 'MiscGroup is not terminated with EndMiscGroup before the end of the file', group.getProblemContext());
+    }
+
+    static _getEntryType(text) {
+        return text.split(";", 2)[0];
+    }
+
+    static _isRouteEntry(text) {
+        const type = SceneryParser._getEntryType(text);
+        return type === 'EndRoute' || type.indexOf("Forest") !== -1 || type.indexOf("Empty") !== -1;
+    }
+
+    static _parseObject(text, lineNumber, currentMiscGroups, sceneryFlags) {
+        const type = SceneryParser._getEntryType(text);
+
+        if (SceneryParser._isRouteEntry(text)) {
+            SceneryParserReporter.warn('routeEntryOutsideRoute', `Unexpected entry of type ${type} without a preceding Route object`, {
                 details: { [ProblemDetail.ENTRY_TYPE]: type },
             });
             return null;
@@ -122,7 +150,8 @@ export default class SceneryParser {
             case 'MainCamera':
                 return MainCamera.fromText(text, sceneryFlags);
             case 'MiscGroup':
-                const group = MiscGroup.fromText(text, sceneryFlags);
+                const group = MiscGroup.fromText(text, currentMiscGroups, sceneryFlags);
+                group.sourceLine = lineNumber;
                 currentMiscGroups.unshift(group);
 
                 return null;

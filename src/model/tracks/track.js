@@ -2,6 +2,7 @@ import SceneryObject from "../scenery-object";
 import { ElectrificationStatus } from "../electrification-status";
 import {TrackConnectionEnd, getEndName} from "../track-connection";
 import { ProblemDetail } from "../problems/problem-enums";
+import SceneryParserReporter from "../parsing/scenery-parser-reporter";
 
 const zeroLengthThresholdSq = 0.001;
 
@@ -90,6 +91,10 @@ export default class Track extends SceneryObject {
         return text.split(",", 2).map((slope) => parseFloat(slope));
     }
 
+    static isMaxspeedAboveDerailspeed(maxspeed, derailspeed) {
+        return derailspeed > 0 && maxspeed > derailspeed;
+    }
+
     hasEndConnection(end) {
         return this.connections.some((connection) => connection.end === end);
     }
@@ -114,6 +119,24 @@ export default class Track extends SceneryObject {
 
     getRenderBounds() {
         return Object.values(this.points);
+    }
+
+    applyObject(scenery) {
+        super.applyObject(scenery);
+        if (this.source === TrackSource.STANDARD) this._validate();
+    }
+
+    _validate() {
+        if (this.hasZeroLength()) {
+            SceneryParserReporter.warn('zeroLengthTrack', `Track ${this.id} has zero length`, this.getProblemContext());
+        }
+
+        if (Track.isMaxspeedAboveDerailspeed(this.maxspeed, this.derailspeed)) {
+            SceneryParserReporter.warn('maxspeedAboveDerailspeed', `Track ${this.id} has max speed ${this.maxspeed} above its derail speed ${this.derailspeed}`, this.getProblemContext({
+                [ProblemDetail.MAX_SPEED]: this.maxspeed,
+                [ProblemDetail.DERAIL_SPEED]: this.derailspeed,
+            }));
+        }
     }
 
     getProblemContext(details = {}) {

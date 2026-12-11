@@ -41,6 +41,10 @@ const ProblemsConsts = {
         [ProblemDetail.FORMAT_VERSION]: 'Format version',
         [ProblemDetail.SUPPORTED_VERSIONS]: 'Supported versions',
         [ProblemDetail.ERROR]: 'Error',
+        [ProblemDetail.OBJECT_TYPE]: 'Object type',
+        [ProblemDetail.OTHER_LINE]: 'Other object line',
+        [ProblemDetail.MAX_SPEED]: 'Max speed',
+        [ProblemDetail.DERAIL_SPEED]: 'Derail speed',
     },
 };
 

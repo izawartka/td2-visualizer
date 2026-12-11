@@ -122,6 +122,13 @@ export default class Route extends SceneryObject {
         });
     }
 
+    getProblemContext(details = {}) {
+        return super.getProblemContext({
+            [ProblemDetail.ROUTE]: this.route_name,
+            ...details,
+        });
+    }
+
     getSegmentProblemContext(details = {}) {
         return {
             location: this.end_center,

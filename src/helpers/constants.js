@@ -50,6 +50,7 @@ const Constants = {
         all: false, // enable all warnings
         trackObjectCannotBeApplied: false,
         unknownObjectType: true,
+        routeEntryOutsideRoute: true,
         unknownTrackType: true,
         spawnWithoutSpawnInfo: false,
         switchUndefinedModel: true,
@@ -75,6 +76,13 @@ const Constants = {
         derailerUnknownDirection: true,
         platformUndefinedPrefabName: true,
         endMiscGroupWithoutStart: true,
+        duplicateObjectId: true,
+        routeWithoutEndRoute: true,
+        miscGroupWithoutEnd: false,
+        signalWithoutName: false,
+        zeroLengthTrack: false,
+        maxspeedAboveDerailspeed: false,
+        noSignalBox: false,
     },
     errors: {
         invalidSceneryInfo: true

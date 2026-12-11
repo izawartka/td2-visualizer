@@ -1,6 +1,8 @@
 import { ElectrificationResolutionStatus } from './electrification-status.js';
 import DynamicGradientBoundsItem from './dynamic-gradient-bounds-item.js';
 import SceneryFlags from './scenery-flags.js';
+import SceneryParserReporter from './parsing/scenery-parser-reporter.js';
+import { ProblemDetail } from './problems/problem-enums.js';
 
 export default class Scenery
 {
@@ -44,6 +46,8 @@ export default class Scenery
         }
 
         const id = object.category === 'special' ? object.type : object.id;
+        const existingObject = this.objects[category][id];
+        if (existingObject && category !== 'special') this._reportDuplicateId(object, existingObject);
         this.objects[category][id] = object;
 
         if(object.getRenderBounds) {
@@ -98,6 +102,14 @@ export default class Scenery
     getObject(category, id) {
         if(!this.objects[category]) return null;
         return this.objects[category][id] ?? null;
+    }
+
+    _reportDuplicateId(object, existingObject) {
+        SceneryParserReporter.warn('duplicateObjectId', `${object.type} ${object.id} has the same ID as the ${existingObject.type} at line ${existingObject.sourceLine}`, object.getProblemContext({
+            [ProblemDetail.OBJECT_TYPE]: object.type,
+            [ProblemDetail.OBJECT]: object.id,
+            [ProblemDetail.OTHER_LINE]: existingObject.sourceLine,
+        }));
     }
 
     _updateBounds(objBounds) {

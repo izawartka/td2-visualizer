@@ -8,6 +8,7 @@ import TrackConnection, {TrackConnectionEnd} from "./track-connection";
 import CurveHelper from "../helpers/curveHelper";
 import AngleHelper from "../helpers/angleHelper";
 import StandardTrack from "./tracks/standard-track";
+import Track from "./tracks/track";
 import { ProblemDetail } from "./problems/problem-enums.js";
 
 export default class Switch extends SceneryObject {
@@ -49,6 +50,13 @@ export default class Switch extends SceneryObject {
         });
 
         this.bare_model = model.split(',')[0]?.trim() || model.trim();
+
+        if (Track.isMaxspeedAboveDerailspeed(maxspeed, derailspeed)) {
+            SceneryParserReporter.warn('maxspeedAboveDerailspeed', `Switch ${this.id} has max speed ${maxspeed} above its derail speed ${derailspeed}`, this.getProblemContext({
+                [ProblemDetail.MAX_SPEED]: maxspeed,
+                [ProblemDetail.DERAIL_SPEED]: derailspeed,
+            }));
+        }
     }
 
     static fromText(text, sceneryFlags) {

@@ -37,4 +37,8 @@ export const ProblemDetail = {
     FORMAT_VERSION: 'formatVersion',
     SUPPORTED_VERSIONS: 'supportedVersions',
     ERROR: 'error',
+    OBJECT_TYPE: 'objectType',
+    OTHER_LINE: 'otherLine',
+    MAX_SPEED: 'maxSpeed',
+    DERAIL_SPEED: 'derailSpeed',
 };

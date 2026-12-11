@@ -21,6 +21,16 @@ const DefinedProblems = {
         priority: ProblemPriority.HIGH,
         category: ProblemCategory.SWITCHES,
     },
+    duplicateObjectId: {
+        title: 'Duplicate object ID',
+        priority: ProblemPriority.HIGH,
+        category: ProblemCategory.SCENERY_FILE,
+    },
+    routeWithoutEndRoute: {
+        title: 'Route without EndRoute',
+        priority: ProblemPriority.HIGH,
+        category: ProblemCategory.ROUTES,
+    },
     routeInvalidSegment: {
         title: 'Invalid route segment',
         priority: ProblemPriority.HIGH,
@@ -46,10 +56,40 @@ const DefinedProblems = {
         priority: ProblemPriority.MEDIUM,
         category: ProblemCategory.ELECTRIFICATION,
     },
+    signalWithoutName: {
+        title: 'Signal without a name',
+        priority: ProblemPriority.MEDIUM,
+        category: ProblemCategory.SIGNALS,
+    },
+    routeEntryOutsideRoute: {
+        title: 'Route entry outside of a route',
+        priority: ProblemPriority.MEDIUM,
+        category: ProblemCategory.SCENERY_FILE,
+    },
     endMiscGroupWithoutStart: {
         title: 'EndMiscGroup without a MiscGroup',
         priority: ProblemPriority.MEDIUM,
         category: ProblemCategory.SCENERY_FILE,
+    },
+    zeroLengthTrack: {
+        title: 'Zero-length track',
+        priority: ProblemPriority.LOW,
+        category: ProblemCategory.TRACKS,
+    },
+    maxspeedAboveDerailspeed: {
+        title: 'Max speed above derail speed',
+        priority: ProblemPriority.LOW,
+        category: ProblemCategory.TRACKS,
+    },
+    miscGroupWithoutEnd: {
+        title: 'MiscGroup without an EndMiscGroup',
+        priority: ProblemPriority.LOW,
+        category: ProblemCategory.SCENERY_FILE,
+    },
+    noSignalBox: {
+        title: 'No signal box',
+        priority: ProblemPriority.LOW,
+        category: ProblemCategory.MISC,
     },
     switchUndefinedModel: {
         title: 'Unsupported switch model',

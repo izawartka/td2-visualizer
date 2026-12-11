@@ -26,6 +26,10 @@ export default class Signal extends TrackObject {
         if (this.is_spawn && !this.spawn_info) {
             SceneryParserReporter.warn('spawnWithoutSpawnInfo', `Signal ${this.id} is marked as spawn but has no spawn info`, this.getProblemContext());
         }
+
+        if (!this.name?.trim()) {
+            SceneryParserReporter.warn('signalWithoutName', `Signal ${this.id} has no name`, this.getProblemContext());
+        }
     }
 
     getPrintableSignalName() {
