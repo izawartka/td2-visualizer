@@ -16,6 +16,8 @@ export default class SpawnInfo {
     }
 
     static fromText(text) {
+        if (!text?.trim()) return null;
+
         const values = text.split(",");
         return new SpawnInfo(
             parseFloat(values[0]), // max_length

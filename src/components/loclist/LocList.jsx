@@ -26,7 +26,7 @@ export default function LocList(props) {
         return scenery.spawnPoints.map(trackObject => {
             const pos = trackObject.pos.toSVGCoords();
             const isSignal = trackObject.type === 'Signal';
-            const name = trackObject.spawn_info.name || (isSignal ? trackObject.getPrintableSignalName() : trackObject.getPrintableSpawnPointName());
+            const name = trackObject.spawn_info?.name || (isSignal ? trackObject.getPrintableSignalName() : trackObject.getPrintableSpawnPointName());
             return (
                 <ClickableLocation name={name} pos={pos} key={trackObject.id} />
             )
