@@ -21,6 +21,7 @@ const Constants = {
         routeTextMaxZoom: 3,
         trackEndMarkerWidth: 3.0,
         trackEndMarkerLength: 1.0,
+        isolationEndMarkerLength: 3.0,
         problemLocationZoom: 15,
     },
     parser: {

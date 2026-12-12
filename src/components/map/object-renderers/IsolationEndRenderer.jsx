@@ -1,8 +1,7 @@
 import { useMemo } from "react";
+import Constants from "../../../helpers/constants";
 import { TrackConnectionEnd } from "../../../model/track-connection";
 import { getTrackEndCrossPath } from "./utils/trackEndGeometry";
-
-const markerLength = 3;
 
 export default function IsolationEndRenderer(props) {
     const { object } = props;
@@ -17,6 +16,8 @@ function IsolationEndMarker(props) {
 
     const isShown = useMemo(() => {
         return object.connections.some((conn) => {
+            if (!conn.otherTrack) return false;
+
             const isCorrectEnd = conn.end === end;
             const isolationIdChanged = conn.otherTrack.id_isolation !== object.id_isolation;
 
@@ -31,6 +32,6 @@ function IsolationEndMarker(props) {
 
     return <path
         className="isolation-end-marker"
-        d={getTrackEndCrossPath(object, end, markerLength)}
+        d={getTrackEndCrossPath(object, end, Constants.map.isolationEndMarkerLength)}
     />
 }
