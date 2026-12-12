@@ -4,7 +4,7 @@ NOTE: Order of signs defined in this dictionary dictates the order of signs rend
 
 const DefinedSignalSigns = {
     "w1": {
-        "regex": /^(?:wsk_)?w1(?:\D)?.*$/,
+        "regex": /^(?:wsk_)?w1(?!\d).*$/,
         "name": "W1",
         "icon": "w1.svg",
         "height": 1.28504,
