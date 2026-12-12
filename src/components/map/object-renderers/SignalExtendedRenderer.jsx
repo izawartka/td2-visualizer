@@ -1,10 +1,18 @@
-import { ReactSVG } from 'react-svg';
+import {
+    MechArmIcon,
+    MechDistantArmIcon,
+    MechDistantHeadIcon,
+    MechShuntingHeadIcon,
+    MechStopHeadIcon,
+    SignalSignIcons
+} from '../../../icons';
 import AngleHelper from '../../../helpers/angleHelper';
 import DefinedSignalSigns from '../../../model/defs/defined-signal-signs';
 import SignalElementsEnums from '../../../model/signal-elements/enums';
 import ExtendedSignalsHelper from '../../../helpers/extendedSignalsHelper';
 import AlwaysUpText from '../text/AlwaysUpText';
 import C from '../../../helpers/extendedSignalsConstants';
+import MapIcon from '../icon/MapIcon';
 
 export default function SignalExtendedRenderer(props) {
     const { object, showOriginalName } = props;
@@ -170,29 +178,14 @@ function SignalHeadTOP(object, {headOffsetY}) {
 }
 
 function SignalHomeMechArm(y, rot) {
-    return <g transform={`translate(0 ${y}) rotate(${rot}) translate(${C.MECH_ARM_X_OFF - 1.89}, -1.89)`} className='map-icon'>
-        <ReactSVG
-            src={`${import.meta.env.BASE_URL}assets/mech_signals/arm.svg`}
-            wrapper='svg'
-            beforeInjection={(svg) => {
-                svg.setAttribute('width', '1mm');
-                svg.setAttribute('height', '1mm');
-            }}
-        />;
-    </g>;
+    return <MapIcon
+        icon={MechArmIcon}
+        transform={`translate(0 ${y}) rotate(${rot}) translate(${C.MECH_ARM_X_OFF - 1.89}, -1.89)`}
+    />;
 }
 
-function SignalCustomMechHead(y, fileName) {
-    return <g transform={`translate(-1.89, ${y - 1.89})`} className='map-icon'>
-        <ReactSVG
-            src={`${import.meta.env.BASE_URL}assets/mech_signals/${fileName}`}
-            wrapper='svg'
-            beforeInjection={(svg) => {
-                svg.setAttribute('width', '1mm');
-                svg.setAttribute('height', '1mm');
-            }}
-        />;
-    </g>;
+function SignalCustomMechHead(y, icon) {
+    return <MapIcon icon={icon} transform={`translate(-1.89, ${y - 1.89})`} />;
 }
 
 function SignalMechHead(object, {headOffsetY}) {
@@ -207,16 +200,16 @@ function SignalMechHead(object, {headOffsetY}) {
                 { SignalHomeMechArm(headOffsetY + C.MECH_SECOND_ARM_OFFSET, -90) }
             </>;
         case SignalElementsEnums.MechType.SHUNTING:
-            return SignalCustomMechHead(headOffsetY, 'shunting_head.svg');
+            return SignalCustomMechHead(headOffsetY, MechShuntingHeadIcon);
         case SignalElementsEnums.MechType.DISTANT_SINGLE:
-            return SignalCustomMechHead(headOffsetY, 'distant_head.svg');
+            return SignalCustomMechHead(headOffsetY, MechDistantHeadIcon);
         case SignalElementsEnums.MechType.DISTANT_DOUBLE:
             return <>
-                { SignalCustomMechHead(headOffsetY, 'distant_head.svg') }
-                { SignalCustomMechHead(headOffsetY + C.MECH_SECOND_ARM_OFFSET, 'distant_arm.svg') }
+                { SignalCustomMechHead(headOffsetY, MechDistantHeadIcon) }
+                { SignalCustomMechHead(headOffsetY + C.MECH_SECOND_ARM_OFFSET, MechDistantArmIcon) }
             </>;
         case SignalElementsEnums.MechType.STOP:
-            return SignalCustomMechHead(headOffsetY, 'stop_head.svg');
+            return SignalCustomMechHead(headOffsetY, MechStopHeadIcon);
         default:
             return null;
     }
@@ -274,16 +267,7 @@ function SignalSign(id, y) {
     const def = DefinedSignalSigns[id];
     if(!def) return null;
 
-    return <g key={id} className="map-icon" transform={`translate(-1.89, ${y - 1.89})`}>
-        <ReactSVG
-            src={`${import.meta.env.BASE_URL}assets/signal_signs/${def.icon}`}
-            wrapper='svg'
-            beforeInjection={(svg) => {
-                svg.setAttribute('width', '1mm');
-                svg.setAttribute('height', '1mm');
-            }}
-        />
-    </g>
+    return <MapIcon key={id} icon={SignalSignIcons[def.icon]} transform={`translate(-1.89, ${y - 1.89})`} />;
 }
 
 function SignalSigns(object, {polePoints, headOffsetY}) {

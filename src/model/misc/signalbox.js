@@ -75,13 +75,13 @@ export default class SignalBox extends Misc {
 
     static getIcon(def) {
         if (def.undef) {
-            return 'signalbox-undef.svg';
+            return 'undef';
         } else if (def.empty) {
-            return 'signalbox-empty.svg';
+            return 'empty';
         } else if (def.skp) {
-            return 'signalbox-skp.svg';
+            return 'skp';
         } else {
-            return 'signalbox.svg';
+            return 'standard';
         }
     }
 }

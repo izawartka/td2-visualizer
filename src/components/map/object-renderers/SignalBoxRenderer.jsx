@@ -1,6 +1,7 @@
-import { ReactSVG } from 'react-svg';
+import { SignalBoxIcons } from '../../../icons';
 import AlwaysUpText from '../text/AlwaysUpText';
 import SimpleLabelText from '../text/SimpleLabelText';
+import MapIcon from '../icon/MapIcon';
 
 export default function SignalBoxRenderer(props) {
     const { object } = props;
@@ -9,17 +10,11 @@ export default function SignalBoxRenderer(props) {
     
     return (
         <g transform={`translate(${x}, ${y})`}>
-            <g className="map-icon" transform={`rotate(${rot}) translate(-4.725, -4.725)`}>
-                <ReactSVG
-                    src={`${import.meta.env.BASE_URL}assets/signalboxes/${object.def.icon}`}
-                    wrapper='svg'
-                    
-                    beforeInjection={(svg) => {
-                        svg.setAttribute('width', '2.5mm');
-                        svg.setAttribute('height', '2.5mm');
-                    }}
-                />
-            </g>
+            <MapIcon
+                icon={SignalBoxIcons[object.def.icon]}
+                size={2.5}
+                transform={`rotate(${rot}) translate(-4.725, -4.725)`}
+            />
             <SignalBoxText object={object} rot={rot} />
         </g>
     );

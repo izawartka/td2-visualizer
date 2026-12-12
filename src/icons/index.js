@@ -13,3 +13,18 @@ export { RadiusIcon } from "./track-hover-info/radius";
 
 /* Problems Icons */
 export { PinIcon } from "./problems/pin";
+
+/* Map Icons */
+export { DerailerIcon } from "./map/derailer";
+export { NEVPIcon } from "./map/nevp";
+export { RouteIcon } from "./map/route";
+export { SignalIcon } from "./map/signal";
+export { SpawnPointIcon } from "./map/spawn-point";
+export { MechArmIcon } from "./map/mech-signals/arm";
+export { MechDistantArmIcon } from "./map/mech-signals/distant-arm";
+export { MechDistantHeadIcon } from "./map/mech-signals/distant-head";
+export { MechShuntingHeadIcon } from "./map/mech-signals/shunting-head";
+export { MechStopHeadIcon } from "./map/mech-signals/stop-head";
+export { SignIcons } from "./map/signs";
+export { SignalSignIcons } from "./map/signal-signs";
+export { SignalBoxIcons } from "./map/signalboxes";

@@ -1,5 +1,6 @@
-import { ReactSVG } from 'react-svg'
+import { SpawnPointIcon } from '../../../icons';
 import AlwaysUpText from '../text/AlwaysUpText';
+import MapIcon from '../icon/MapIcon';
 
 export default function SpawnPointRenderer(props) {
     const { object } = props;
@@ -7,17 +8,7 @@ export default function SpawnPointRenderer(props) {
 
     return (
         <g transform={`translate(${x}, ${y}) rotate(${object.rot.y})`}>
-            <g className="map-icon" transform={`rotate(180) translate(-2.835, -2.835)`}>
-                <ReactSVG
-                    src={`${import.meta.env.BASE_URL}assets/spawn.svg`}
-                    wrapper='svg'
-
-                    beforeInjection={(svg) => {
-                        svg.setAttribute('width', '1.5mm');
-                        svg.setAttribute('height', '1.5mm');
-                    }}
-                />
-            </g>
+            <MapIcon icon={SpawnPointIcon} size={1.5} transform={`rotate(180) translate(-2.835, -2.835)`} />
             <AlwaysUpText
                 baseRot={object.rot.y}
                 additionalRot={-90}

@@ -1,9 +1,10 @@
 import { useRef, useCallback, useEffect } from 'react';
-import { ReactSVG } from "react-svg";
 import AlwaysUpText from "../text/AlwaysUpText";
 import AngleHelper from "../../../helpers/angleHelper";
 import { useCameraSubscriber } from '../../../hooks/useZoomPubSub';
 import Constants from '../../../helpers/constants';
+import { RouteIcon } from '../../../icons';
+import MapIcon from '../icon/MapIcon';
 
 export default function RouteRenderer(props) {
     const { object } = props;
@@ -16,7 +17,7 @@ export default function RouteRenderer(props) {
     const endAngle = AngleHelper.radToDeg(object.end_angle_rad);
 
     const offY = object.track_count === 2 ? -22 : -20;
-    const arrowOffset = - object.track_offset - 37.8;
+    const arrowOffset = - object.track_offset - 23.6268;
 
     const handleZoomTransparrency = useCallback((camera) => {
         if (!textRef.current?.style || !camera) return;
@@ -31,16 +32,11 @@ export default function RouteRenderer(props) {
     useCameraSubscriber(handleZoomTransparrency);
 
     return (<>
-        <g className="map-icon" transform={`translate(${endX}, ${endY}) rotate(${endAngle + 90}) translate(-80, ${arrowOffset})`}>
-            <ReactSVG
-                src={`${import.meta.env.BASE_URL}assets/route.svg`}
-                wrapper='svg'
-                beforeInjection={(svg) => {
-                    svg.setAttribute('width', '20mm');
-                    svg.setAttribute('height', '20mm');
-                }}
-            />
-        </g>
+        <MapIcon
+            icon={RouteIcon}
+            size={12.5}
+            transform={`translate(${endX}, ${endY}) rotate(${endAngle + 90}) translate(-80, ${arrowOffset})`}
+        />
         <g transform={`translate(${startX}, ${startY}) rotate(${startAngle})`}>
             <AlwaysUpText
                 baseRot={startAngle}

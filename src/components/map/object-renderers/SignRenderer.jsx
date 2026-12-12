@@ -1,4 +1,5 @@
-import { ReactSVG } from 'react-svg'
+import { SignIcons } from '../../../icons';
+import MapIcon from '../icon/MapIcon';
 
 export default function SignRenderer(props) {
     const { object } = props;
@@ -10,22 +11,10 @@ export default function SignRenderer(props) {
     const offX = -1.89 + (object.def.offsetX || 0);
     const offY = -1.89 + (object.def.offsetY || 0);
     const rot = object.rot.y + (object.def.rot || 0) * 90;
-    const width = object.def.width || 1;
-    const height = object.def.height || 1;
 
     return (
         <g transform={`translate(${x}, ${y}) rotate(${rot}) translate(${offX}, ${offY})`}>
-            <g className='map-icon'>
-                <ReactSVG
-                    src={`${import.meta.env.BASE_URL}assets/signs/${object.def.icon}`}
-                    wrapper='svg'
-
-                    beforeInjection={(svg) => {
-                        svg.setAttribute('width', `${width}mm`);
-                        svg.setAttribute('height', `${height}mm`);
-                    }}
-                />
-            </g>
+            <MapIcon icon={SignIcons[object.def.icon]} />
             <SignTextRenderer object={object} />
         </g>
     );

@@ -1,5 +1,6 @@
-import { ReactSVG } from 'react-svg'
+import { DerailerIcon } from '../../../icons';
 import AlwaysUpText from '../text/AlwaysUpText';
+import MapIcon from '../icon/MapIcon';
 
 export default function DerailerRenderer(props) {
     const { object } = props;
@@ -12,17 +13,7 @@ export default function DerailerRenderer(props) {
 
     return (
         <g transform={`translate(${x}, ${y}) rotate(${object.rot.y})`}>
-            <g className="map-icon" transform={icon_transform}>
-                <ReactSVG
-                    src={`${import.meta.env.BASE_URL}assets/derailer.svg`}
-                    wrapper='svg'
-
-                    beforeInjection={(svg) => {
-                        svg.setAttribute('width', '1.5mm');
-                        svg.setAttribute('height', '1.5mm');
-                    }}
-                />
-            </g>
+            <MapIcon icon={DerailerIcon} size={1.5} transform={icon_transform} />
             <AlwaysUpText
                 baseRot={object.rot.y}
                 additionalRot={-90}

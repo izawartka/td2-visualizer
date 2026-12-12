@@ -1,5 +1,6 @@
-import { ReactSVG } from "react-svg";
+import { SignalIcon } from "../../../icons";
 import AlwaysUpText from "../text/AlwaysUpText";
+import MapIcon from "../icon/MapIcon";
 
 export default function SignalStandardRenderer(props) {
     const { object, showOriginalName } = props;
@@ -8,17 +9,7 @@ export default function SignalStandardRenderer(props) {
 
     return (
         <g transform={`translate(${x}, ${y}) rotate(${object.rot.y})`}>
-            <g className="map-icon-stroked" transform={`translate(-1.89, -1.89)`}>
-                <ReactSVG
-                    src={`${import.meta.env.BASE_URL}assets/signal.svg`}
-                    wrapper='svg'
-
-                    beforeInjection={(svg) => {
-                        svg.setAttribute('width', '1mm');
-                        svg.setAttribute('height', '1mm');
-                    }}
-                />
-            </g>
+            <MapIcon icon={SignalIcon} className="map-icon-stroked" transform={`translate(-1.89, -1.89)`} />
             <AlwaysUpText
                 baseRot={object.rot.y}
                 additionalRot={-90}
