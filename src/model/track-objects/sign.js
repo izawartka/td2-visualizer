@@ -4,6 +4,7 @@ import TrackObject from "./track-object";
 import Vector3 from "../vector3";
 import Rotation from "../rotation";
 import { ProblemDetail } from "../problems/problem-enums";
+import TextHelper from "../../helpers/textHelper";
 
 export default class Sign extends TrackObject {
     type = "Sign";
@@ -27,20 +28,7 @@ export default class Sign extends TrackObject {
     }
 
     getPrintableSignData() {
-        let data = this.data?.trim();
-        if (!data) return null;
-        
-        // remove any <size=...>, [size=...], </size> or [/size] tags
-        data = this.data.replace(/[<[]size=[^>\]]*[\]>]/g, '')?.trim();
-
-        // remove any leading '<' or '[' tags and their content
-        while(data?.match(/^[<[]/)) {
-            data = data.replace(/^[<[][^>\]]*[\]>]/, '')?.trim();
-        }
-
-        // remove everything before the last underscore (inclusive)
-        const parts = data?.split("_");
-        return parts?.[parts?.length - 1]?.trim() || null;
+        return TextHelper.getAfterLastUnderscore(TextHelper.removeTags(this.data));
     }
 
     /*

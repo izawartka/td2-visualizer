@@ -3,6 +3,7 @@ import Vector3 from '../vector3';
 import Rotation from '../rotation';
 import SceneryParserReporter from "../parsing/scenery-parser-reporter";
 import { ProblemDetail } from '../problems/problem-enums';
+import TextHelper from '../../helpers/textHelper';
 
 export default class Derailer extends TrackObject {
     type = "Derailer";
@@ -21,7 +22,7 @@ export default class Derailer extends TrackObject {
     }
 
     getPrintableDerailerName() {
-        return this.name || "Derailer";
+        return TextHelper.removeTags(this.name) || "Derailer";
     }
 
     static isDerailer(text) {

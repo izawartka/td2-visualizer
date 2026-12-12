@@ -1,3 +1,5 @@
+import TextHelper from "../helpers/textHelper";
+
 export default class SpawnInfo {
     max_length;
     allow_electric;
@@ -13,6 +15,10 @@ export default class SpawnInfo {
             light_only,
             name
         });
+    }
+
+    getPrintableName() {
+        return TextHelper.removeTags(this.name);
     }
 
     static fromText(text) {

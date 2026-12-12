@@ -3,6 +3,7 @@ import SceneryParserReporter from "../parsing/scenery-parser-reporter.js";
 import Vector3 from "../vector3.js";
 import Rotation from "../rotation.js";
 import DefinedSignalBoxes from "../defs/defined-signalboxes.js";
+import TextHelper from "../../helpers/textHelper.js";
 
 export default class SignalBox extends Misc {
     type = "SignalBox";
@@ -19,7 +20,7 @@ export default class SignalBox extends Misc {
     }
 
     getPrintableSignalBoxName() {
-        return this.name?.replace(/<[^>]*>|\[[^\]]*\]/g, ' ')?.trim() || "Signal box"
+        return TextHelper.removeTags(this.name) || "Signal box";
     }
 
     applyObject(scenery) {

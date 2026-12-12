@@ -3,6 +3,7 @@ import SpawnInfo from "../spawn-info";
 import TrackObject from "./track-object";
 import Vector3 from "../vector3";
 import Rotation from "../rotation";
+import TextHelper from "../../helpers/textHelper";
 
 export default class SpawnPoint extends TrackObject {
     is_spawn;
@@ -25,7 +26,7 @@ export default class SpawnPoint extends TrackObject {
     }
 
     getPrintableSpawnPointName() {
-        return this.name?.trim() || "Spawn Point";
+        return TextHelper.removeTags(this.name) || "Spawn Point";
     }
 
     /*

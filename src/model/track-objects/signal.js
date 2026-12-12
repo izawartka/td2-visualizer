@@ -5,6 +5,7 @@ import TrackObject from "./track-object";
 import Vector3 from "../vector3";
 import Rotation from "../rotation";
 import SignalElements from "../signal-elements/signal-elements";
+import TextHelper from "../../helpers/textHelper";
 
 export default class Signal extends TrackObject {
     is_spawn;
@@ -33,30 +34,7 @@ export default class Signal extends TrackObject {
     }
 
     getPrintableSignalName() {
-        let name = this.signal_name?.trim();
-        if (!name) return this.name;
-
-        // remove any <size=...>, [size=...], </size> or [/size] tags
-        name = name.replace(/[<[]size=[^>\]]*[\]>]/g, '')?.trim();
-
-        // remove any leading '<' or '[' tags and their content
-        while(name?.match(/^[<[]/)) {
-            name = name.replace(/^[<[][^>\]]*[\]>]/, '')?.trim();
-        }
-
-        // remove everything after the first '[' or '<' character (inclusive)
-        const match = name.match(/^[^<[]*/);
-        if (match) {
-            name = match[0]?.trim();
-        }
-
-        // remove any everything before the last '_' character (inclusive)
-        const lastUnderscoreIndex = name.lastIndexOf('_');
-        if (lastUnderscoreIndex !== -1) {
-            name = name.substring(lastUnderscoreIndex + 1).trim();
-        }
-
-        return name || this.name || "Signal";
+        return TextHelper.getAfterLastUnderscore(TextHelper.getFirstTextSegment(this.signal_name)) || this.name || "Signal";
     }
 
     /*
