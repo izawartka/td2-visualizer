@@ -61,8 +61,8 @@ export default class BezierTrack extends Track
     }
 
     /**
-     * The slope field of Bezier tracks often disagrees with their geometry,
-     * so the slope is taken from the curve tangent instead
+     * The game builds Bezier tracks from their control points only. The slope field is
+     * editor data relative to the connected tracks, so the slope is taken from the curve tangent
      */
     getOutwardSlope(end) {
         const [from, to] = end === TrackConnectionEnd.START

@@ -29,7 +29,7 @@ const Constants = {
         sceneryInfoVersionMin: 29,
         sceneryInfoVersionMax: 31,
         alwaysShowLogDialog: false,
-        runTracksConnectionTest: false,
+        runTracksConnectionTest: true,
         tracksConnectionTestIgnoreY: true,
         tracksConnectionTestMaxGap: 0.22, // m
         tracksConnectionTestMaxKink: 2, // deg

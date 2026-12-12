@@ -16,9 +16,13 @@ const junctionTests = [
 ];
 
 export function testTrackConnections(scenery) {
-    const tracks = Object.values(scenery.objects['tracks'] || {});
+    const tracks = Object.values(scenery.objects['tracks'] || {}).filter(shouldBeTested);
     getConnectedTrackPairs(tracks).forEach(testConnectedTrackPair);
     testUnconnectedTrackEnds(tracks);
+}
+
+function shouldBeTested(track) {
+    return !track.hasNoMaterials();
 }
 
 function getConnectedTrackPairs(tracks) {
@@ -26,7 +30,7 @@ function getConnectedTrackPairs(tracks) {
 
     tracks.forEach((track) => {
         track.connections.forEach(({ otherTrack }) => {
-            if (!otherTrack || otherTrack === track) return;
+            if (!otherTrack || otherTrack === track || !shouldBeTested(otherTrack)) return;
 
             const key = getTrackPairKey(track, otherTrack);
             if (pairs.has(key)) return;
@@ -186,7 +190,6 @@ function testUnconnectedTrackEnds(tracks) {
 function canHaveOpenEnds(track) {
     return track.source !== TrackSource.ROUTE
         && !track.hasZeroLength()
-        && !track.hasNoMaterials()
         && !track.isUnusedSwitchTrack();
 }
 
