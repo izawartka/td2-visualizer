@@ -148,6 +148,13 @@ export default function ZoomPanWrapper({children}) {
         scheduleCameraUpdate();
     };
 
+    const capturePointer = (pointerId) => {
+        const svg = svgRef.current;
+        if (!svg || svg.hasPointerCapture(pointerId)) return;
+
+        svg.setPointerCapture(pointerId);
+    };
+
     const onPointerDown = (e) => {
         pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -172,6 +179,7 @@ export default function ZoomPanWrapper({children}) {
             const dx = e.clientX - last.x;
             const dy = e.clientY - last.y;
             lastPointerRef.current = { x: e.clientX, y: e.clientY };
+            capturePointer(e.pointerId);
 
             if (e.pointerType === 'mouse' && e.altKey) {
                 const deltaAngle = dx * Constants.map.rotationSensitivity;
