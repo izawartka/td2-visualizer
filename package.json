@@ -4,8 +4,8 @@
   "homepage": "/soft/td2-visualizer-2/",
   "private": true,
   "dependencies": {
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "rxjs": "^7.8.2"
   },
   "scripts": {
@@ -14,7 +14,7 @@
     "preview": "vite preview"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^6.0.5",
-    "vite": "^8.2.1"
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2"
   }
 }
