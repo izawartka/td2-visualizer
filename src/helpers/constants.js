@@ -9,7 +9,7 @@ const Constants = {
         zoomMin: 0.03,
         zoomMax: 200.0,
         zoomDefault: 5,
-        zoomDefaultEmbeded: 2.5,
+        zoomDefaultEmbedded: 2.5,
         rotationSensitivity: 0.2,
         forcePointerEvents: false,
         platformMaxTilt: 0.5,
@@ -27,7 +27,7 @@ const Constants = {
     parser: {
         logSceneryAfterFinished: readEnvBool('VITE_DO_LOG_SCENERY') ?? false,
         sceneryInfoVersionMin: 29,
-        sceneryInfoVersionMax: 31,
+        sceneryInfoVersionMax: 32,
         alwaysShowLogDialog: false,
         runTracksConnectionTest: true,
         tracksConnectionTestIgnoreY: true,
