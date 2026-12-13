@@ -4,6 +4,10 @@ import sys
 import argparse
 
 #
+#    WARNING: Deprecated script. Use tools/lite_export.py instead.
+#
+
+#
 #    [ TD2 SCENERY PROCESSOR ]
 #    by masuo
 #    v1.10

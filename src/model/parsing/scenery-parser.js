@@ -27,20 +27,41 @@ import MiscGroup from '../misc-group';
 import Vector3 from '../vector3';
 import { ProblemDetail } from '../problems/problem-enums';
 
-export default class SceneryParser {
-    static nextMiscId = 1;
+export const SceneryEntryType = {
+    ROUTE: 'Route',
+    ROUTE_END: 'EndRoute',
+    MISC: 'Misc',
+    MISC_GROUP: 'MiscGroup',
+    MISC_GROUP_END: 'EndMiscGroup',
+};
 
+const HEADER_LINE_NUMBER = 1;
+const IGNORED_ENTRY_TYPES = new Set([
+    'Wires',
+    'Fence',
+    'TerrainPoint',
+    'shv001',
+    'WorldRotation',
+    'WorldTranslation',
+    'SSPRepeater',
+    'SSPController',
+    'TerrainGroup',
+    'EndTerrainGroup',
+    'TerrainVegetation',
+    '',
+]);
+
+export default class SceneryParser {
     static fromText(scText) {
-        SceneryParser.nextMiscId = 1;
         SceneryProblems.clear();
-        const lines = scText.split("\n").map(line => line.trim());
+        const lines = SceneryParser.splitLines(scText);
         const scenery = new Scenery();
 
         let currentRoute = null;
         const currentMiscGroups = [];
 
         const parseLine = (line, lineNumber) => {
-            if(lineNumber === 1) {
+            if(lineNumber === HEADER_LINE_NUMBER) {
                 const sceneryInfo = SceneryParser._parseSceneryInfo(line);
                 if(!sceneryInfo) return;
 
@@ -52,7 +73,7 @@ export default class SceneryParser {
 
             if(!line?.length) return;
 
-            if (currentRoute !== null && !SceneryParser._isRouteEntry(line)) {
+            if (currentRoute !== null && !SceneryParser.isRouteEntry(line)) {
                 SceneryParser._addUnfinishedRoute(scenery, currentRoute);
                 currentRoute = null;
             }
@@ -104,6 +125,19 @@ export default class SceneryParser {
         return scenery;
     }
 
+    static splitLines(scText) {
+        return scText.split("\n").map(line => line.trim());
+    }
+
+    static isSignificantLine(line, lineNumber) {
+        if (lineNumber === HEADER_LINE_NUMBER) return true;
+
+        const type = SceneryParser.getEntryType(line);
+        if (IGNORED_ENTRY_TYPES.has(type)) return false;
+
+        return type !== SceneryEntryType.MISC || !!SceneryParser._getMiscClass(line);
+    }
+
     static _parseSceneryInfo(text) {
         return SceneryInfo.fromText(text);
     }
@@ -117,24 +151,30 @@ export default class SceneryParser {
         SceneryParserReporter.warn('miscGroupWithoutEnd', 'MiscGroup is not terminated with EndMiscGroup before the end of the file', group.getProblemContext());
     }
 
-    static _getEntryType(text) {
+    static getEntryType(text) {
         return text.split(";", 2)[0];
     }
 
-    static _isRouteEntry(text) {
-        const type = SceneryParser._getEntryType(text);
-        return type === 'EndRoute' || type.indexOf("Forest") !== -1 || type.indexOf("Empty") !== -1;
+    static isRouteEntry(text) {
+        const type = SceneryParser.getEntryType(text);
+        return type === SceneryEntryType.ROUTE_END || type.indexOf("Forest") !== -1 || type.indexOf("Empty") !== -1;
+    }
+
+    static isRouteEnd(text) {
+        return text === SceneryEntryType.ROUTE_END;
     }
 
     static _parseObject(text, lineNumber, currentMiscGroups, sceneryFlags) {
-        const type = SceneryParser._getEntryType(text);
+        const type = SceneryParser.getEntryType(text);
 
-        if (SceneryParser._isRouteEntry(text)) {
+        if (SceneryParser.isRouteEntry(text)) {
             SceneryParserReporter.warn('routeEntryOutsideRoute', `Unexpected entry of type ${type} without a preceding Route object`, {
                 details: { [ProblemDetail.ENTRY_TYPE]: type },
             });
             return null;
         }
+
+        if (IGNORED_ENTRY_TYPES.has(type)) return null;
 
         switch(type) {
             case 'Track':
@@ -143,38 +183,25 @@ export default class SceneryParser {
                 return Switch.fromText(text, sceneryFlags);
             case 'TrackObject':
                 return SceneryParser._parseTrackObject(text, sceneryFlags);
-            case 'Route':
+            case SceneryEntryType.ROUTE:
                 return Route.fromText(text, sceneryFlags);
-            case 'Misc':
-                return SceneryParser._parseMisc(text, currentMiscGroups, sceneryFlags);
+            case SceneryEntryType.MISC:
+                return SceneryParser._parseMisc(text, lineNumber, currentMiscGroups, sceneryFlags);
             case 'CameraHome':
                 return CameraHome.fromText(text, sceneryFlags);
             case 'MainCamera':
                 return MainCamera.fromText(text, sceneryFlags);
-            case 'MiscGroup':
+            case SceneryEntryType.MISC_GROUP:
                 const group = MiscGroup.fromText(text, currentMiscGroups, sceneryFlags);
                 group.sourceLine = lineNumber;
                 currentMiscGroups.unshift(group);
 
                 return null;
-            case 'EndMiscGroup':
+            case SceneryEntryType.MISC_GROUP_END:
                 if(!currentMiscGroups.shift()) {
                     SceneryParserReporter.warn('endMiscGroupWithoutStart', 'Unexpected EndMiscGroup found without a preceding MiscGroup');
                 }
 
-                return null;
-            case 'Wires':
-            case 'Fence':
-            case 'TerrainPoint':
-            case 'shv001':
-            case 'WorldRotation':
-            case 'WorldTranslation':
-            case 'SSPRepeater':
-            case 'SSPController':
-            case 'TerrainGroup':
-            case 'EndTerrainGroup':
-            case 'TerrainVegetation':
-            case '':
                 return null;
             default:
                 SceneryParserReporter.warn('unknownObjectType', `Unknown object type: ${type}`, {
@@ -220,24 +247,28 @@ export default class SceneryParser {
         }
     }
 
-    static _parseMisc(text, miscGroups, sceneryFlags) {
+    static _parseMisc(text, lineNumber, miscGroups, sceneryFlags) {
+        const MiscClass = SceneryParser._getMiscClass(text);
+        if (!MiscClass) return null;
+
+        return MiscClass.fromText(lineNumber, text, miscGroups, sceneryFlags);
+    }
+
+    static _getMiscClass(text) {
         const prefabName = text.split(';', 4)[2];
-        const id = SceneryParser.nextMiscId++;
 
         if (Platform.isPlatform(prefabName)) {
-            if(Constants.parser.skipPlatforms) return null;
-            return Platform.fromText(id, text, miscGroups, sceneryFlags);
+            return Constants.parser.skipPlatforms ? null : Platform;
         } else if(SignalBox.isSignalBox(prefabName)) {
-            return SignalBox.fromText(id, text, miscGroups, sceneryFlags);
+            return SignalBox;
         } else {
-            if(Constants.parser.skipBaseMisc) return null;
-            return Misc.fromText(id, text, miscGroups, sceneryFlags);
+            return Constants.parser.skipBaseMisc ? null : Misc;
         }
     }
 
     // Returns true if EndRoute was found, false otherwise
     static _parseRouteLine(text, route, lineNumber) {
-        if (text === 'EndRoute') return true;
+        if (SceneryParser.isRouteEnd(text)) return true;
         const fields = text.split(';');
         if (fields.length < 4) {
             SceneryParserReporter.warn('routeInvalidSegment', `Invalid route segment: "${text}", not enough fields`, route.getSegmentProblemContext());
