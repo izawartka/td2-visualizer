@@ -11,7 +11,7 @@ import trimesh
 #    v1.1
 #
 #    Extracts bounding boxes from GLB mesh files and outputs a JSON summary.
-#    Useful for generating defined-prefabs.js data.
+#    Useful for generating defined-platforms.js data.
 #
 #    Basic usage:
 #    py tools/glb_bounds.py <input_file_or_directory> <output_file.json>
